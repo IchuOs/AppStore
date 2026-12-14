@@ -1,4 +1,4 @@
-/* Helpers for apps made with Claude: pictures, levels, one-question screens and dragging. Load after ichu.js. Guide: apps/README.md. */
+/* Helpers for apps made with Claude: pictures, levels, one-question screens and dragging. Load after ichu.js. Guide: MAKING-APPS.md. */
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],wait=ms=>new Promise(r=>setTimeout(r,ichu.calm?ms/3:ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 /** A ready picture from /kit/6/pictures. */
