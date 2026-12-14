@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dance Code</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<link rel="stylesheet" href="/kit/6/blocks.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<script src="/kit/6/blocks.js"></script>
+<style>
+.stage1{background:radial-gradient(circle at 50% 110%,#ff7aa8,#5a2fc9 60%,#2c1270)}#bot{transform-origin:200px 330px}#bot g,#bot{transition:transform .28s cubic-bezier(.3,1.5,.5,1);transform-box:view-box}.calm #bot,.calm #bot g{transition:none}
+#al{transform-origin:146px 200px}#ar{transform-origin:254px 200px}#ll{transform-origin:176px 270px}#lr{transform-origin:224px 270px}.call{position:absolute;top:16px;left:50%;translate:-50% 0;background:#fff;border-radius:99px;padding:8px 26px;font-weight:700;font-size:30px;white-space:nowrap}
+</style>
+</head>
+<body>
+<main class="lab"><section class="stage1" id="stage"></section><section style="display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-height:0"><div id="code"></div><button class="button" id="me">Dance with me</button></section></main>
+<script>
+const I=d=>`<svg viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="20" r="10" fill="#fff" stroke="none"/>${d}</g></svg>`;
+const MOVES={U:['Arms up','<path d="M50 36V60M50 42L26 22M50 42L74 22M50 60L36 86M50 60L64 86"/>','#1c5fe0',{al:150,ar:-150}],C:['Clap','<path d="M50 36V60M50 42L36 52 50 48 64 52 50 42M50 60L36 86M50 60L64 86"/>','#d6246a',{al:-70,ar:70}],
+ J:['Jump','<path d="M50 34V54M50 40L28 32M50 40L72 32M50 54L34 70M50 54L66 70M30 90H70"/>','#0f8f58',{bot:'translateY(-70px)',al:100,ar:-100}],S:['Spin','<path d="M50 36V64M30 46H70M50 64L42 88M50 64L58 88"/><path d="M20 66q30 18 60 0"/>','#f08a12',{spin:1}],
+ L:['Step left','<path d="M50 36V60M50 42L30 50M50 42L70 50M50 60L26 84M50 60L58 86"/>','#7434db',{bot:'translateX(-55px)',ll:30}],G:['Step right','<path d="M50 36V60M50 42L30 50M50 42L70 50M50 60L42 86M50 60L74 84"/>','#7434db',{bot:'translateX(55px)',lr:-30}],
+ W:['Wiggle','<path d="M50 34Q36 46 50 58T50 70M50 40L30 34M50 40L70 46M50 68L38 88M50 68L62 88"/>','#07879b',{wig:1}]};
+const DEFS={...Object.fromEntries(Object.entries(MOVES).map(([k,[t,d,c]])=>[k,{t,i:I(d),c}])),R:{t:'Repeat',i:ico('again'),c:'#ef6a00',box:true,loop:'times',n:[2,8,4]}};
+let blocks,beatN=0,count=0;
+$('#stage').innerHTML=`<svg viewBox="0 0 400 420" role="img" aria-label="Dancing robot"><path d="M60 0L10 420H150ZM340 0L390 420H250Z" fill="#fff" opacity=".12"/><ellipse cx="200" cy="372" rx="150" ry="24" fill="#1b1238" opacity=".35"/><g id="bot"><g id="ll"><rect x="162" y="262" width="28" height="84" rx="14" fill="#b9c3e4"/><rect x="146" y="330" width="48" height="24" rx="12" fill="#1b1238"/></g><g id="lr"><rect x="210" y="262" width="28" height="84" rx="14" fill="#9aa6cf"/><rect x="206" y="330" width="48" height="24" rx="12" fill="#1b1238"/></g><g id="al"><rect x="130" y="186" width="24" height="84" rx="12" fill="#b9c3e4"/><circle cx="142" cy="274" r="16" fill="#ffd23f"/></g><g id="ar"><rect x="246" y="186" width="24" height="84" rx="12" fill="#9aa6cf"/><circle cx="258" cy="274" r="16" fill="#f2b600"/></g><rect x="146" y="172" width="108" height="112" rx="34" fill="#f0343c"/><path d="M226 172a34 34 0 0 1 28 34v44a34 34 0 0 1-34 34h-20q42-50 26-112Z" fill="#b81637"/><circle cx="200" cy="226" r="20" fill="#ffd23f"/><path d="M200 56V36" stroke="#cfd6ee" stroke-width="7"/><circle cx="200" cy="32" r="10" fill="#ffd23f"/><rect x="130" y="56" width="140" height="106" rx="46" fill="#fff"/><path d="M232 56a46 46 0 0 1 38 46v14a46 46 0 0 1-46 46h-26q56-38 34-106Z" fill="#d5dcf1"/><rect x="146" y="74" width="108" height="66" rx="32" fill="#1b1238"/><rect x="172" y="92" width="14" height="22" rx="7" fill="#5ff0ee"/><rect x="214" y="92" width="14" height="22" rx="7" fill="#5ff0ee"/><path d="M186 122q14 12 28 0" stroke="#5ff0ee" stroke-width="6" fill="none" stroke-linecap="round"/></g></svg>`;
+const set=(id,v)=>$('#'+id).style.transform=v;
+function rest(){for(const i of['al','ar','ll','lr','bot'])set(i,'')}
+async function act(b,slow){
+ const[name,,,m]=MOVES[b.k];count++;rest();$('.call')?.remove();$('#stage').insertAdjacentHTML('beforeend',`<div class="call pop">${name}</div>`);if(slow)ichu.say(name);
+ for(const i of['al','ar','ll','lr'])if(m[i])set(i,`rotate(${m[i]}deg)`);if(m.bot)set('bot',m.bot);
+ if(m.spin&&!ichu.calm)$('#bot').animate([{transform:'scaleX(1)'},{transform:'scaleX(-1)'},{transform:'scaleX(1)'}],{duration:slow?900:460});
+ if(m.wig&&!ichu.calm)$('#bot').animate([{transform:'rotate(0)'},{transform:'rotate(9deg)'},{transform:'rotate(-9deg)'},{transform:'rotate(9deg)'},{transform:'rotate(0)'}],{duration:slow?1000:480});
+ ichu.sound([262,330,392,330,294,349,440,392][beatN++%8]);if(m.al&&b.k==='C')ichu.sound('tap');await wait(slow?1150:430);rest();await wait(slow?250:90);
+}
+async function run(slow){if(!blocks.count)return ichu.say('Tap a dance move first.');count=0;const ok=await blocks.run({act:b=>act(b,slow)});rest();$('.call')?.remove();if(!ok)return;if(slow||count>=4)ichu.star();ichu.say(slow?'What a dance!':count<4?'Short dance! Put moves inside repeat to make it longer.':'Now press Dance with me, and do it too!')}
+$('#me').onclick=()=>{if(!blocks.running)run(true)};
+ichu.start(({saved})=>{blocks=Blocks($('#code'),{defs:DEFS,palette:['U','C','J','S','L','G','W','R'],max:16,program:Array.isArray(saved?.prog)?saved.prog:[{k:'U'},{k:'C'}],onrun:()=>run(false),onchange(p){if(blocks)ichu.save({prog:p})}});ichu.say('Make a dance. Tap the moves, then press play.')});
+</script>
+</body>
+</html>

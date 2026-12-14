@@ -1,0 +1,11 @@
+{
+  "name": "Bug Hunt",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "One block in the program is wrong. Find it and fix it.",
+  "group": "Learn",
+  "skills": ["Finding the mistake"],
+  "ages": [5, 8],
+  "colors": ["#ff5a5f", "#d3143f"],
+  "uses": []
+}

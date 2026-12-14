@@ -1,0 +1,11 @@
+{
+  "name": "Button Magic",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Choose what happens when you tap the cat, the star or the sky.",
+  "group": "Create",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#ff8fb7", "#e02d68"],
+  "uses": []
+}

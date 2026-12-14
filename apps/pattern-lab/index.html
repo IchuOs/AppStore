@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Lab</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.line{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.6vmin,16px)}.t{width:clamp(62px,12.5vmin,104px);aspect-ratio:1;border-radius:24px;background:#f1edf8;display:grid;place-items:center;font-weight:700;font-size:clamp(28px,6vmin,50px);padding:10px}.t svg{width:100%;height:100%}.t.q{background:none;border:5px dashed #8d80b5;color:#8d80b5}.t.lit{outline:6px solid var(--yellow)}
+.answer svg{width:clamp(54px,11vmin,90px);display:block;margin:auto}.top{display:flex;gap:12px}.small{min-height:60px;padding:0 24px;border-radius:99px;background:#ece7f6;font-weight:600}
+</style>
+</head>
+<body>
+<main class="screen"><section class="card" id="card"></section><div id="a"></div></main>
+<script>
+const SH={circle:'<circle cx="50" cy="50" r="42"/>',square:'<rect x="10" y="10" width="80" height="80" rx="12"/>',triangle:'<path d="M50 8L96 88H4Z"/>',diamond:'<path d="M50 4L96 50L50 96L4 50Z"/>',heart:'<path d="M50 92Q4 60 6 34Q10 10 32 12Q46 14 50 28Q54 14 68 12Q90 10 94 34Q96 60 50 92Z"/>'},CO={red:'#f0343c',blue:'#1c5fe0',green:'#15915c',orange:'#f5821f',purple:'#8a4fd0'};
+const tok=(s,c)=>({v:s+c,label:`${c} ${s}`,html:`<svg viewBox="0 0 100 100"><g fill="${CO[c]}">${SH[s]}</g></svg>`}),bell=(n,i)=>({v:'n'+i,note:n,label:['low bell','middle bell','high bell'][i],html:`<svg viewBox="0 0 100 100"><path d="M50 10Q78 12 78 50Q78 66 90 76H10Q22 66 22 50Q22 12 50 10Z" fill="${['#1c5fe0','#f5821f','#f0343c'][i]}"/><circle cx="50" cy="84" r="10" fill="#1b1238"/></svg>`}),num=n=>({v:n,label:String(n),html:String(n)});
+let steps,n=0;
+/* What to show, the next one, and the choices. Also used by the check in apps tests. */
+function make(level){
+ if(level<4){
+  const two=level===0||(level===3&&Math.random()<.4),rule=two?[0,1]:ichu.pick([[0,0,1],[0,1,1],[0,1,2]]),c=ichu.shuffle(Object.keys(CO)),s=ichu.shuffle(Object.keys(SH)),u=level===3?[262,392,523].map(bell):level===2?[0,1,2].map(i=>tok(s[0],c[i])):[0,1,2].map(i=>tok(s[i],c[i]));
+  const len=rule.length*2+ichu.int(level?1:0,rule.length-1)+(two?1:0),at=i=>u[rule[i%rule.length]];return{show:Array.from({length:len},(_,i)=>at(i)),right:at(len),opts:u,skill:two?'Two-part patterns':'Three-part patterns',say:level===3?'Listen to the bells. Which one comes next?':'What comes next?',sound:level===3};
+ }
+ const d=ichu.pick(level===4?[1,2,-1]:[2,5,10,-2,3]),a=d<0?ichu.int(9,16):d===5||d===10?d*ichu.int(1,5):ichu.int(1,level===4?6:12),seq=[0,1,2,3].map(i=>a+i*d),r=seq[3]+d;
+ const w=ichu.shuffle([...new Set(d<0?[r-1,r-2,r+5,r+6]:[r+1,r-1,r+d,r+2])].filter(x=>x>=0&&x!==r&&!seq.includes(x))).slice(0,2);
+ return{show:seq.map(num),right:num(r),opts:[r,...w].map(num),skill:'Growing number patterns',say:'Look at how the numbers change. What comes next?'};
+}
+const line=(l,q=true)=>`<div class="line">${l.map(t=>`<div class="t">${t.html}</div>`).join('')}${q?'<div class="t q">?</div>':''}</div>`;
+async function sing(l){for(const[i,t]of l.entries()){const e=$$('.t')[i];if(!e)return;e.classList.add('lit');ichu.sound(t.note);await wait(420);e.classList.remove('lit')}}
+async function next(){
+ const p=make(steps.level);$('#card').innerHTML=line(p.show)+(p.sound?`<button class="small" data-again>Hear it again</button>`:'');if(p.sound){$('[data-again]').onclick=()=>sing(p.show);setTimeout(()=>sing(p.show),1500)}
+ const ok=await ask({row:$('#a'),options:ichu.shuffle(p.opts),right:p.right.v,say:p.say,skill:p.skill,question:p.show.map(t=>t.label).join(', ')+', ?'});
+ steps.done(ok);ichu.save(steps.data);if(++n%6===0)mine();else next();
+}
+/* The child makes a pattern, and someone else finds the missing one. */
+function mine(){
+ const all=ichu.shuffle([tok('circle','red'),tok('square','blue'),tok('triangle','green'),tok('heart','purple'),tok('diamond','orange')]).slice(0,4);let l=[];ichu.say('Your turn! Make a pattern for someone. Tap two or three shapes.');
+ const draw=()=>{$('#card').innerHTML=`<h1>Make a pattern</h1>${l.length?line([...l,...l,...l].slice(0,9),false):''}<div class="top"><button class="small" data-x>Start over</button><button class="button" data-ok ${l.length<2||new Set(l.map(t=>t.v)).size<2?'disabled style="opacity:.35"':''}>Hide one</button><button class="small" data-skip>Skip</button></div>`;
+  $('[data-x]').onclick=()=>{l=[];draw()};$('[data-skip]').onclick=next;$('[data-ok]').onclick=async()=>{const s=[...l,...l,...l],h=ichu.int(l.length,s.length-1),r=s[h];$('#card').innerHTML=`<h1>Pass it to someone!</h1><div class="line">${s.map((t,i)=>i===h?'<div class="t q">?</div>':`<div class="t">${t.html}</div>`).join('')}</div>`;await ask({row:$('#a'),options:ichu.shuffle(all),right:r.v,say:'Pass it to someone. Which one is hiding?'});next()}};draw();
+ $('#a').className='answers';$('#a').replaceChildren(...all.map(t=>{const b=document.createElement('button');b.className='answer';b.innerHTML=t.html;b.setAttribute('aria-label',t.label);b.onclick=()=>{if(l.length>=3)return no(b);l.push(t);ichu.sound('tap');draw()};return b}));
+}
+ichu.start(({saved})=>{steps=Ladder(saved,6);next()});
+</script>
+</body>
+</html>

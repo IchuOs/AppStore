@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Missions</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.lab{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px;padding:0 clamp(14px,2.6vw,40px) 22px;max-width:1200px;margin:auto}.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;min-height:0}.pick button{background:#fff;border-radius:38px;padding:20px;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;gap:10px;box-shadow:0 22px 46px #140c3336;min-height:0}.pick .pic,.one .pic{width:100%;height:100%;object-fit:contain;min-height:0}.pick b{font-size:clamp(20px,3.6vmin,28px);line-height:1.15;text-align:center}.pick span{color:var(--soft);font-size:17px}
+.one{background:#fffffff7;border-radius:40px;padding:clamp(16px,3vmin,32px);display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:30px;align-items:center;min-height:0}.one ol{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}.one li{counter-increment:s;font-size:clamp(18px,3.3vmin,25px);font-weight:500;display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center}.one li::before{content:counter(s);width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;display:grid;place-items:center}
+.hands{display:flex;gap:20px;justify-content:center;align-items:center;color:#fff;font-weight:600;font-size:20px;text-align:center}.hand{width:120px;height:120px;border-radius:50%;background:#fff;padding:20px;touch-action:none;color:var(--c);position:relative}.hand.big{width:142px;height:142px}.hand.on{background:var(--c);color:#fff}.hand svg{width:100%;height:100%;pointer-events:none}
+.row{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap}.row .button{min-height:68px}.st{display:flex;gap:6px;flex-wrap:wrap;background:#ffffff40;border-radius:99px;padding:8px 18px}.st img{width:40px;height:40px}
+@media(max-aspect-ratio:1/1){.pick{grid-template-columns:1fr}.pick button{grid-template-columns:150px 1fr;grid-template-rows:1fr 1fr;align-items:center}.pick .pic{grid-row:1/3}.one{grid-template-columns:1fr;grid-template-rows:minmax(0,.5fr) auto}}
+</style>
+</head>
+<body>
+<main class="lab" id="m"></main>
+<script>
+/* [name, picture, minutes, steps] */
+const ALL=[['Be the robot','robot',10,['A grown-up is the robot.','Say one step at a time, like: two steps forward.','Get the robot to the kitchen!']],
+['Make a fruit plate','apple',20,['Wash your hands and the fruit.','A grown-up cuts. You make a face with the pieces.','Eat the face together!']],
+['Map of your home','house',30,['Walk through every room and count them.','Draw the rooms on paper.','Put an X on the map. Can someone find it?']],
+['Count the cars','car',15,['Sit at a window or go outside.','Make one mark for each color you see.','Which color won?']],
+['Build a tall tower','box',20,['Find blocks, cups or boxes.','Guess first: how tall will it get?','Build it. Measure it with your hands.']],
+['Sort the socks','hat',10,['Put all the clean socks in one pile.','Find the pairs as fast as you can.','How many pairs? How many are alone?']],
+['Plant a seed','flower',20,['Put soil in a cup and a seed inside.','Give it a little water and put it in the light.','Look every day. Draw what you see.']],
+['Shadow hunt','sun',20,['Go outside when the sun shines.','Put a stone where your shadow’s head is.','Come back in one hour. What happened?']],
+['Bake together','cake',45,['Pick something easy to bake.','You measure and stir. A grown-up does the hot part.','Read the steps out loud, one by one.']],
+['Story circle','book',15,['One person says: Once upon a time there was…','The next person adds one sentence.','Go around until the story ends.']],
+['Boat test','boat',25,['Make a boat from foil or paper.','Put it in water. Add coins one by one.','How many coins before it sinks?']],
+['Call someone you love','bell',15,['Pick someone together.','Think of one question to ask them.','Call with a grown-up and ask it.']],
+['Leaf collection','leaf',30,['Find five different leaves outside.','Sort them: big, small, smooth, pointy.','Put paper on top and color over it.']],
+['Freeze dance','drum',10,['Play a song you all like.','Dance! When it stops, freeze.','Take turns stopping the music.']],
+['Help a neighbor','heart',20,['Think together: who could use a smile?','Draw a card or make something small.','Bring it to them with a grown-up.']],
+['Night sky','moon',20,['Go outside when it is dark, with a grown-up.','Find the moon. What shape is it?','Draw it. Look again next week.']],
+['Set the table','spoon',10,['Count the people who will eat.','How many forks? How many cups?','Fold the napkins in a new way.']],
+['Card tower','star',15,['Fold playing cards or paper in half.','Build two floors together.','Who can blow it down from far away?']]];
+let done=[],now=null,offer=[];
+const save=()=>ichu.save({done,now,offer}),stickers=()=>done.length?`<div class="st" aria-label="${done.length} missions done">${done.slice(-12).map(d=>pic(ALL[d.i]?.[1]||'star')).join('')}</div>`:'';
+function deal(){const recent=done.slice(-9).map(d=>d.i);offer=ichu.shuffle(ALL.map((_,i)=>i).filter(i=>!recent.includes(i))).slice(0,3)}
+function choose(){
+ now=null;if(offer.length<3)deal();save();$('#m').innerHTML=`<section class="pick">${offer.map(i=>{const[n,p,m]=ALL[i];return`<button data-i="${i}">${pic(p)}<b>${n}</b><span>About ${m} minutes</span></button>`}).join('')}</section><section class="row">${stickers()}<button class="button" data-new style="background:#fff;color:var(--ink)">Show me others</button></section>`;
+ ichu.say(`Pick a mission to do with your grown-up: ${offer.map(i=>ALL[i][0].toLowerCase()).join(', or ')}.`);tap($('.pick'),'button',b=>{now=+b.dataset.i;save();show()});$('[data-new]').onclick=()=>{deal();choose()};
+}
+/* Finishing needs two hands at once: a small one and a big one. */
+function show(){
+ const[n,p,,s]=ALL[now],HAND='<svg viewBox="0 0 100 100"><path d="M30 94Q16 78 12 56q0-8 7-7 5 1 9 13V24q0-7 6.500-7T41 24V46 14q0-7 6.500-7T54 14V46 20q0-7 6.500-7T67 20V48 32q0-6 6-6t6 6V66Q78 84 68 94Z" fill="currentColor"/></svg>';
+ $('#m').innerHTML=`<section class="one">${pic(p)}<div><h1>${n}</h1><ol>${s.map(x=>`<li>${x}</li>`).join('')}</ol></div></section><section class="hands"><button class="button" data-back style="background:#ffffff40">Pick another</button><button class="hand" style="--c:#f5821f" aria-label="Child’s hand">${HAND}</button><span>All done?<br>Press both hands<br>together!</span><button class="hand big" style="--c:#1c5fe0" aria-label="Grown-up’s hand">${HAND}</button></section>`;
+ ichu.say(`${n}. ${s.join(' ')}`.slice(0,200));$('[data-back]').onclick=choose;const H=$$('.hand'),on=new Set;let fin=false,t;
+ H.forEach((h,i)=>{const up=()=>{if(fin)return;on.delete(i);clearTimeout(t);h.classList.remove('on')};h.onpointerdown=e=>{e.preventDefault();if(fin)return;on.add(i);h.classList.add('on');ichu.sound(i?392:523);if(on.size===2)t=setTimeout(()=>{fin=true;win()},700)};h.onpointerup=h.onpointercancel=h.onpointerleave=up;h.onclick=e=>{if(e.detail)return;on.has(i)?up():h.onpointerdown(e)}});
+ /* With a mouse there is only one pointer: pressing one and then the other within two seconds counts too. */
+ let last=0,who=-1;H.forEach((h,i)=>h.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||fin)return;if(who===1-i&&Date.now()-last<2000){fin=true;win()}who=i;last=Date.now()}));
+}
+function win(){const d=new Date();done=[...done,{i:now,d:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,n:ALL[now][0]}].slice(-60);now=null;offer=[];save();ichu.star();ichu.say('You did it together! What was the best part? Tell each other.');$('#m').innerHTML=`<section class="one" style="place-content:center;grid-template-columns:auto;justify-items:center;text-align:center"><h1>You did it together!</h1><h2 style="color:var(--soft)">What was the best part? Tell each other.</h2></section><section class="row">${stickers()}<button class="button" data-n>More missions</button></section>`;$('[data-n]').onclick=choose}
+ichu.start(({saved})=>{if(saved?.done){done=saved.done;now=ALL[saved.now]?saved.now:null;offer=(saved.offer||[]).filter(i=>ALL[i])}now===null?choose():show()});
+</script>
+</body>
+</html>

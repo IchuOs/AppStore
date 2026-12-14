@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bug Hunt</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<link rel="stylesheet" href="/kit/6/blocks.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<script src="/kit/6/blocks.js"></script>
+<script src="/kit/6/grid.js"></script>
+<script src="/kit/6/defs.js"></script>
+<script src="/kit/6/levels.js"></script>
+<style>
+#fix{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;background:#ffffffe0;border-radius:26px;padding:14px;min-height:108px;align-items:center;font-weight:600;font-size:20px;text-align:center}
+#code{grid-template-rows:minmax(0,1fr) auto}.pal{display:none}.tools button:not(.go){display:none}.prog .bk{touch-action:manipulation}
+</style>
+</head>
+<body>
+<main class="lab"><section class="stage1" id="stage"></section><section style="display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-height:0"><div id="code"></div><div id="fix"></div></section></main>
+<script>
+let steps,puz,board,blocks,wrong,tries,picked,busy;
+const flat=l=>l.flatMap(b=>[b,...(b.in?flat(b.in):[])]),copy=x=>JSON.parse(JSON.stringify(x));
+/* Breaks one block. The broken program must miss the star, and only one block may be wrong. */
+function breakIt(){
+ for(let i=0;i<200;i++){
+  const p=PUZZLES.puzzle([0,1,2,3,4,5][steps.level]??5);
+  if(flat(p.answer).length<2)continue;const prog=copy(p.answer),all=flat(prog),b=ichu.pick(all.filter(b=>b.k!=='U1'&&b.k!=='W'));
+  if(b.k==='R')b.n=ichu.pick([b.n-1,b.n+1].filter(n=>n>1&&n<10));
+  else b.k=ichu.pick((PUZZLES.ARROWS.includes(b.k)?PUZZLES.ARROWS:['F','L','A']).filter(k=>k!==b.k));
+  if(!PUZZLES.solves(p.lv,prog))return{...p,broken:prog};
+ }
+}
+function fresh(){puz=breakIt();tries=0;wrong='';picked=null;board=Board($('#stage'),puz.lv,{look:'space',who:'robot'});blocks.prog=puz.broken;help();ichu.say('This program has one wrong block. Press the green button and watch. Where does it go wrong?')}
+const help=()=>{$('#fix').innerHTML='<span>Press play. Then tap the block that is wrong.</span>'};
+function offer(id){
+ const i=$$('#code [data-id]').findIndex(e=>e.dataset.id===id),b=flat(blocks.prog)[i];picked=i;
+ const opts=b.k==='R'?[b.n-1,b.n+1].filter(n=>n>1&&n<10).map(n=>({k:'R',n})):(PUZZLES.ARROWS.includes(b.k)?PUZZLES.ARROWS:['F','L','A']).filter(k=>k!==b.k).map(k=>({k}));
+ $$('#code .bk').forEach((e,j)=>e.classList.toggle('sel',j===i));
+ $('#fix').innerHTML=`<span>Change it to</span>${opts.map((o,j)=>`<button class="bk" style="--c:${BOT[o.k].c}" data-o="${j}" aria-label="${BOT[o.k].t} ${o.n||''}">${BOT[o.k].i}${o.n?`<b>${o.n}</b>`:''}</button>`).join('')}`;ichu.sound('tap');
+ $$('[data-o]',$('#fix')).forEach((e,j)=>e.onclick=async()=>{const p=blocks.prog,t=flat(p)[picked];Object.assign(t,opts[j]);blocks.prog=p;help();await go()});
+}
+async function go(){
+ if(busy)return;busy=true;board.reset();await drive(blocks,board);tries++;
+ if(board.home){board.cheer();ichu.star();ichu.answer({skill:'Finding the mistake',ok:!wrong,question:'Fix the program',given:wrong,right:'Fixed it'});steps.done(!wrong);ichu.save(steps.data);await wait(1900);busy=false;return fresh()}
+ if(JSON.stringify(blocks.prog)!==JSON.stringify(puz.broken)){wrong='Changed another block';ichu.say('Still a bug in there. I put the block back. Try another one.');await wait(900);blocks.prog=puz.broken}
+ else ichu.say('Which block took me the wrong way? Tap it.');
+ await wait(400);board.reset();busy=false;
+}
+ichu.start(({saved})=>{steps=Ladder(saved,6);blocks=Blocks($('#code'),{defs:BOT,palette:[],program:[],onrun:go});
+ /* Here a tap only chooses a block; nothing can be dragged away. */
+ $('#code .prog').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('[data-id]');if(b&&!busy&&!blocks.running)offer(b.dataset.id)},true);fresh()});
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flappy Maker</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<link rel="stylesheet" href="/kit/6/blocks.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<script src="/kit/6/blocks.js"></script>
+<style>
+.lab{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.stage1{padding:0;touch-action:none;cursor:pointer}.stage1>svg{position:absolute;inset:0;width:100%;height:100%}
+#rules{background:#fffffff2;border-radius:30px;padding:14px;display:grid;gap:8px;align-content:space-evenly;min-height:0;overflow:auto}.rule{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center}.rule>svg,.rule>img{width:64px;height:60px;background:#1b1238;border-radius:18px;padding:8px}.opt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.opt button{min-height:62px;border-radius:18px;background:#ece7f6;font-weight:700;font-size:17px;display:grid;place-items:center;padding:4px;line-height:1.1}.opt button[aria-pressed=true]{background:var(--c);color:#fff}.opt img{width:48px;height:48px;pointer-events:none}
+@media(max-aspect-ratio:1/1){.lab{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="lab"><section class="stage1" id="stage"></section><section id="rules"></section></main>
+<script>
+const W=600,H=560,I=d=>`<svg viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
+const RULES=[
+ ['who','Who flies?',I('<circle cx="50" cy="32" r="16"/><path d="M18 88Q18 56 50 56T82 88"/>'),'#1b1238',[['duckie',pic('duckie')],['bee',pic('bee')],['rocket',pic('rocket')],['cat',pic('cat')]],['a duck','a bee','a rocket','a cat']],
+ ['tap','When I tap',I('<path d="M38 88L24 64q-4-10 6-12l10 6V26q0-8 8-8t8 8v24l20 6q8 3 6 12l-6 20Z"/>'),'#1c5fe0',[[6,'Small hop'],[8,'Hop'],[10.5,'Big hop']],['a small hop','a hop','a big hop']],
+ ['hit','When I hit a wall',I('<path d="M50 12L58 38 84 28 68 50 88 68 62 66 54 90 44 66 16 74 34 52 14 32 42 38Z"/>'),'#d6246a',[['end','Start again'],['bounce','Bounce'],['pass','Nothing']],['start again','bounce back','nothing happens']],
+ ['pts','When I pass a wall',I('<path d="M50 14l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3Z"/>'),'#f08a12',[[1,'+1'],[2,'+2'],[5,'+5']],['one point','two points','five points']],
+ ['speed','How fast?',I('<path d="M14 72a38 38 0 1 1 72 0M50 60L68 36"/>'),'#0f8f58',[[2.1,'Slow'],[3,'Medium'],[4.2,'Fast']],['slow','medium','fast']],
+ ['gap','How big is the hole?',I('<path d="M30 10V36H70V10M30 90V64H70V90M50 42V58"/>'),'#7434db',[[270,'Huge'],[220,'Big'],[175,'Small']],['a huge hole','a big hole','a small hole']],
+ ['set','Where?',I('<path d="M10 78L36 34 54 62 66 46 90 78Z"/><circle cx="74" cy="24" r="8"/>'),'#1b1238',[[0,'<span style="width:44px;height:40px;border-radius:12px;background:linear-gradient(#8fdcf2 60%,#62c07b 60%)"></span>'],[1,'<span style="width:44px;height:40px;border-radius:12px;background:linear-gradient(#1c2a6b 60%,#6d63bd 60%)"></span>'],[2,'<span style="width:44px;height:40px;border-radius:12px;background:linear-gradient(#5fd0e6 60%,#f5d08a 60%)"></span>']],['in the day','in space','in the sea']]];
+let g={who:'duckie',tap:8,hit:'end',pts:1,speed:2.1,gap:270,set:0,best:0},y,v,walls,score,on=false,last=0,raf,made=new Set,safe=0,tilt=0;
+const LOOK=[['#8fdcf2','#62c07b','#2c9a55','#15915c'],['#1c2a6b','#6d63bd','#8f86d6','#5b51a8'],['#5fd0e6','#f5d08a','#ff8f5a','#e0662f']];
+function draw(){const[a,b,c,d]=LOOK[g.set];$('#stage').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="overflow:visible"><path d="M-900-900H1500V1500H-900Z" fill="${a}"/>${g.set===1?Array.from({length:40},(_,i)=>`<circle cx="${i*97%1000-200}" cy="${i*61%500}" r="${1.5+i%3}" fill="#fff"/>`).join(''):`<g fill="#fff" opacity=".7"><path d="M60 130a26 26 0 0 1 28-30a36 36 0 0 1 66-4a26 26 0 0 1 24 34Z"/><path d="M400 80a20 20 0 0 1 22-24a30 30 0 0 1 54-2a20 20 0 0 1 18 26Z"/></g>`}<g id="w" fill="${c}"></g><path d="M-900 ${H-30}H1500V1500H-900Z" fill="${b}"/><g id="me"><image href="/kit/6/pictures/${g.who}.svg" x="-42" y="-42" width="84" height="84"/></g><text id="sc" x="${W/2}" y="70" text-anchor="middle" font-family="Lexend,sans-serif" font-weight="700" font-size="60" fill="#fff" stroke="#1b1238" stroke-width="10" paint-order="stroke"></text><g id="tip" text-anchor="middle"><rect x="${W/2-120}" y="${H/2+60}" width="240" height="70" rx="35" fill="#1b1238"/><text x="${W/2}" y="${H/2+105}" font-family="Lexend,sans-serif" font-weight="700" font-size="30" fill="#fff">Tap to fly</text></g></svg>`;edge=d;reset()}
+let edge;
+function reset(){on=false;cancelAnimationFrame(raf);y=H/2-30;v=0;tilt=0;walls=[];score=0;safe=0;$('#w').innerHTML='';show();$('#tip').style.display=''}
+const show=()=>{$('#me').setAttribute('transform',`translate(140 ${y}) rotate(${tilt})`);$('#sc').textContent=score||''};
+const wall=x=>{const m=g.gap/2+50,c=ichu.int(m,H-30-m);const e=document.createElementNS('http://www.w3.org/2000/svg','g');e.innerHTML=`<rect x="0" y="-900" width="84" height="${c-g.gap/2+900}" rx="18"/><rect x="0" y="${c+g.gap/2}" width="84" height="${H}" rx="18"/><g fill="${edge}"><rect x="60" y="-900" width="24" height="${c-g.gap/2+900}" rx="10"/><rect x="60" y="${c+g.gap/2}" width="24" height="${H}" rx="10"/><rect x="-8" y="${c-g.gap/2-34}" width="100" height="34" rx="12"/><rect x="-8" y="${c+g.gap/2}" width="100" height="34" rx="12"/></g>`;$('#w').append(e);walls.push({x,c,e})};
+function frame(t){
+ if(!on)return;const k=Math.min(2.5,(t-last)/16.7||1);last=t;v+=.42*k;y+=v*k;tilt=Math.max(-24,Math.min(40,v*4));safe=Math.max(0,safe-k);
+ if(y>H-66){y=H-66;v=g.hit==='end'?0:-7;if(g.hit==='end')return crash()}if(y<40){y=40;v=1}
+ if(!walls.length||walls.at(-1).x<W-290)wall(W+60+Math.max(0,($('#stage').clientWidth/$('#stage').clientHeight*H-W)/2));
+ for(const w of walls){w.x-=g.speed*k;w.e.setAttribute('transform',`translate(${w.x} 0)`);const in1=w.x<172&&w.x+84>108,out=y-26<w.c-g.gap/2||y+26>w.c+g.gap/2;
+  if(in1&&out&&!safe){if(g.hit==='end')return crash();if(g.hit==='bounce'){v=y<w.c?5:-8;y+=y<w.c?14:-14;safe=14;w.bad=true;ichu.sound(180)}}
+  if(!w.done&&w.x+84<108){w.done=true;score+=g.pts;ichu.sound(700);if(score>=5*g.pts&&!made.has(key())){made.add(key());ichu.star()}if(score>g.best){g.best=score;keep()}}}
+ if(walls[0].x<-400)walls.shift().e.remove();show();raf=requestAnimationFrame(frame)
+}
+const key=()=>[g.tap,g.hit,g.speed,g.gap].join();let kt;const keep=()=>{clearTimeout(kt);kt=setTimeout(()=>ichu.save(g),800)};
+function crash(){on=false;ichu.sound('wrong');const s=score;if(!ichu.calm)$('#stage').animate([{translate:'0 0'},{translate:'-10px 0'},{translate:'10px 0'},{translate:'0 0'}],{duration:260});setTimeout(()=>{reset();ichu.say(s?`${s} ${s===1?'point':'points'}! Tap to go again, or change a rule.`:'Tap to go again. Is it too hard? Change a rule!')},600)}
+$('#stage').addEventListener('pointerdown',e=>{e.preventDefault();if(!on){if($('#tip').style.display)return;on=true;last=performance.now();$('#tip').style.display='none';raf=requestAnimationFrame(frame)}v=-g.tap;ichu.sound(480)});
+addEventListener('keydown',e=>{if(e.key===' '&&e.target===document.body)$('#stage').dispatchEvent(new PointerEvent('pointerdown'))});
+function rules(){$('#rules').innerHTML=RULES.map(([k,t,i,c,o,w])=>`<div class="rule" role="group" aria-label="${t}">${i}<div class="opt" style="--c:${c}">${o.map(([v,h],n)=>`<button data-k="${k}" data-n="${n}" aria-pressed="${g[k]===v}" aria-label="${t} ${w[n]}">${h}</button>`).join('')}</div></div>`).join('')}
+tap($('#rules'),'button',b=>{const r=RULES.find(r=>r[0]===b.dataset.k);g[r[0]]=r[4][b.dataset.n][0];ichu.say(`${r[1]} ${r[5][b.dataset.n]}.`.replace('?',''));rules();draw();keep()});
+ichu.onpause(reset);
+ichu.start(({saved})=>{if(saved?.who)g={...g,...saved};rules();draw();ichu.say('This is your own flying game. Choose the rules, then tap the picture to fly.')});
+</script>
+</body>
+</html>

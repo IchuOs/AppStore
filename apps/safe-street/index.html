@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe Street</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.card{grid-template-columns:auto minmax(0,1fr);place-content:center stretch;align-items:center;gap:clamp(16px,4vw,50px);text-align:left;background:linear-gradient(#cfeefb,#fff 70%)}.scene{width:clamp(150px,34vmin,290px);aspect-ratio:1;position:relative}.scene svg{width:100%;height:100%}.card h1{font-size:clamp(26px,5vmin,44px)}.why{font-size:22px;margin-top:14px;color:var(--soft);min-height:3em}
+.answer{display:grid;place-items:center;gap:2px;font-size:clamp(20px,4vmin,30px);padding:8px}.answer i{width:clamp(38px,7vmin,60px);aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:inset -6px -8px 0 #00000026}
+.answer.yes{background:#fff;color:var(--ink);outline:7px solid var(--ink);outline-offset:-7px}.answers{grid-auto-flow:column!important;grid-template-columns:none!important}
+@media(max-aspect-ratio:1/1){.card{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+</style>
+</head>
+<body>
+<main class="screen"><section class="card" id="card"></section><div id="a"></div></main>
+<script>
+const SC=(x,c='#4f9dff')=>`<svg viewBox="0 0 200 200"><path d="M20 30H180Q190 30 190 40V144Q190 154 180 154H20Q10 154 10 144V40Q10 30 20 30Z" fill="#1b1238"/><rect x="20" y="40" width="160" height="104" rx="6" fill="${c}"/>${x}<path d="M0 158H200L190 176H10Z" fill="#b9c3e4"/><path d="M150 158H200L190 176H140Z" fill="#9aa6cf"/></svg>`,IMG=(n,x=62,y=52,s=76)=>`<image href="/kit/6/pictures/${n}.svg" x="${x}" y="${y}" width="${s}" height="${s}"/>`,
+ BOX=(n=3)=>`<rect x="40" y="62" width="120" height="22" rx="8" fill="#fff"/><rect x="40" y="94" width="120" height="22" rx="8" fill="#fff"/>${n>2?'<rect x="70" y="122" width="60" height="16" rx="8" fill="#ffd23f"/>':''}`,FACE=(c,m)=>`<circle cx="100" cy="92" r="36" fill="${c}"/><circle cx="88" cy="86" r="5" fill="#1b1238"/><circle cx="112" cy="86" r="5" fill="#1b1238"/><path d="${m}" fill="none" stroke="#1b1238" stroke-width="5" stroke-linecap="round"/>`,HAPPY='M86 102q14 12 28 0',SAD='M86 110q14-12 28 0',STAR='<path d="M100 54l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3Z" fill="#ffd23f"/>';
+/* Go, ask or stop. Every one has one clear answer for a young child, and says why. */
+const ALL=[
+ ['You open a game your grown-up picked for you.','go','Your grown-up already said yes. Have fun!',SC(IMG('ball'),'#9bdc9b')],
+ ['You want to read a story in your own apps.','go','These apps are here for you.',SC(IMG('book'),'#ffd9a0')],
+ ['You want to draw a picture in IchuOs.','go','Drawing here is safe. Show it to your family!',SC(IMG('flower'),'#ffd0e0')],
+ ['You listen to music in an app you already have.','go','You already have it, so it is fine.',SC(IMG('bell'),'#d9ccff')],
+ ['You see a new game and want to get it.','ask','A grown-up looks at new things first.',SC(STAR,'#7d5cff')],
+ ['A website asks for your name.','ask','Your name is private. Ask before you give it.',SC(BOX(2))],
+ ['You want to send a photo of yourself.','ask','Photos can travel far. A grown-up helps you choose.',SC(FACE('#ffd9b0',HAPPY),'#62c07b')],
+ ['You want to go to a website you never saw before.','ask','Look at new places together with a grown-up.',SC('<path d="M100 56a36 36 0 1 0 0 72a36 36 0 0 0 0-72M64 92H136M100 56q-26 36 0 72q26-36 0-72" fill="none" stroke="#fff" stroke-width="6"/>')],
+ ['The computer asks a question you cannot read.','ask','Do not press yes when you are not sure. Ask.',SC(BOX())],
+ ['A game says you need to buy more coins.','ask','Money is for grown-ups to decide.',SC(IMG('coin'),'#1247b0')],
+ ['You want to talk to a friend on the computer.','ask','A grown-up helps you call people you know.',SC(FACE('#ffd23f',HAPPY),'#07879b')],
+ ['Someone you do not know says hello and wants to chat.','stop','Stop. Do not answer. Tell your grown-up.',SC(FACE('#9a91b8',HAPPY),'#34276a')],
+ ['Someone says: keep this a secret from your family.','stop','Stop. Safe people do not ask for secrets like that. Tell your grown-up.',SC(FACE('#9a91b8','M88 106h24'),'#4a1030')],
+ ['Someone asks where you live.','stop','Stop. Your address is private. Tell your grown-up.',SC(IMG('house'),'#b81637')],
+ ['Someone asks for your password.','stop','Stop. Passwords are only for you and your grown-up.',SC(IMG('key'),'#b81637')],
+ ['A picture makes you feel scared.','stop','Stop and look away. You did nothing wrong. Tell your grown-up.',SC(FACE('#ffd23f',SAD),'#222c6b')],
+ ['A message says: you won a prize! Press here!','stop','Stop. It is a trick. You cannot win a game you did not play.',SC(`<path d="M70 84H130V126H70ZM64 70H136V86H64ZM94 70H106V126H94Z" fill="#f0343c"/><path d="M100 70Q76 44 74 60T100 70Q124 44 126 60T100 70" fill="#ffd23f"/>`,'#ffd9a0')],
+ ['Someone online is being mean to you.','stop','Stop. Do not be mean back. Tell your grown-up.',SC(FACE('#f0343c','M86 110q14-12 28 0M80 74l12 6M120 74l-12 6'),'#34276a')],
+ ['Someone you met in a game wants to meet you outside.','stop','Stop. Never go. Tell your grown-up right away.',SC(IMG('tree'),'#4a1030')]];
+const A=[['stop','Stop','#e0202c'],['ask','Ask','#f2b600'],['go','Go','#15915c']];
+let bag=[],miss=[];
+async function next(){
+ if(!bag.length)bag=ichu.shuffle(ALL.map((_,i)=>i));const i=miss.length&&Math.random()<.4?miss.shift():bag.pop(),[t,r,why,pic]=ALL[i];
+ $('#card').innerHTML=`<div class="scene pop">${pic}</div><div><h1>${t}</h1><p class="why"></p></div>`;
+ const p=ask({row:$('#a'),options:A.map(([v,l,c])=>({v,label:l,html:`<i style="--c:${c}"></i>${l}`})),right:r,say:t+' Go, ask, or stop?',skill:'Staying safe online',question:t,again:true});
+ $$('#a button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v===r){$('.why').textContent=why;setTimeout(()=>ichu.say(why),500)}}));
+ const ok=await p;if(!ok)miss.push(i);ichu.save({miss:miss.slice(0,20)});await wait(3200);next();
+}
+ichu.start(({saved})=>{miss=(saved?.miss||[]).filter(i=>ALL[i]);next()});
+</script>
+</body>
+</html>

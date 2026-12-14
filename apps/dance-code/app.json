@@ -1,0 +1,11 @@
+{
+  "name": "Dance Code",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Put dance moves in order and repeat them. Then dance along!",
+  "group": "Create",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#7d5cff", "#3f1b9c"],
+  "uses": []
+}

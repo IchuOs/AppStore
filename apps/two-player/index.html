@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Player</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+#m{height:100%;padding:0 clamp(12px,2.4vw,34px) 22px}.menu{height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:center}.menu button{background:#fff;border-radius:40px;padding:24px;display:grid;justify-items:center;gap:16px;font-weight:700;font-size:26px;box-shadow:0 24px 50px #140c3340}.menu svg{width:min(100%,200px)}
+.side{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:12px}.p{border-radius:34px;background:#fffffff7;padding:14px;display:grid;gap:12px;min-height:0;align-content:center;justify-items:center;border:8px solid var(--c)}.p.up{rotate:180deg}.p h1{font-size:clamp(34px,8vmin,64px)}.p .an{display:flex;gap:14px}.p .an button{min-width:clamp(90px,17vmin,150px);min-height:clamp(70px,12vmin,104px);border-radius:26px;background:#ece7f6;font-weight:700;font-size:34px}.p .an .yes{background:var(--good);color:#fff}.p .an .no{background:#ffd0da}
+.sc{display:flex;gap:7px;min-height:34px}.sc i{width:32px;height:32px;border-radius:50%;border:4px solid var(--c)}.sc .f{background:var(--c)}.mid{display:flex;justify-content:center;gap:16px}.mid button{min-height:60px;border-radius:99px;background:#fff;padding:0 26px;font-weight:700}
+.bd{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}.nm{display:flex;justify-content:center;gap:18px;align-items:center;font-weight:700;font-size:24px;color:#fff;border-radius:99px;min-height:60px;padding:0 26px;margin:auto;opacity:.55;background:var(--c)}.nm.t{opacity:1;outline:6px solid #fff}.nm.up{rotate:180deg}.bd>svg,.crd{width:100%;height:100%;min-height:0}
+#t0,#t1{display:grid;justify-items:center}.crd{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;max-width:980px;margin:auto}.crd button{border-radius:24px;background:#34276a;min-height:0;display:grid;place-items:center;box-shadow:inset 0 -6px #0003;padding:6px}.crd .pic{width:100%;height:100%;object-fit:contain;display:none;min-height:0}.crd .o{background:#fff}.crd .o .pic{display:block}.crd .d{opacity:.95;background:var(--c)}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+const C=['#1c5fe0','#e0202c'],NAME=['Blue','Red'];let run=0;
+const ART={dots:'<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#f1edf8"/><rect x="35" y="35" width="65" height="65" fill="#1c5fe0" opacity=".35"/><rect x="100" y="100" width="65" height="65" fill="#e0202c" opacity=".35"/><path d="M35 35H100V100H35ZM100 100H165V165H100Z" fill="none" stroke="#1b1238" stroke-width="8" stroke-linecap="round"/>'+[35,100,165].flatMap(x=>[35,100,165].map(y=>`<circle cx="${x}" cy="${y}" r="11" fill="#1b1238"/>`)).join('')+'</svg>',math:'<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#f1edf8"/><path d="M0 100H200" stroke="#1b1238" stroke-width="6"/><text x="100" y="168" text-anchor="middle" font-family="Lexend" font-weight="700" font-size="64" fill="#1c5fe0">3+2</text><text x="100" y="168" text-anchor="middle" font-family="Lexend" font-weight="700" font-size="64" fill="#e0202c" transform="rotate(180 100 100)">3+2</text></svg>',pairs:'<svg viewBox="0 0 200 200"><rect width="200" height="200" rx="30" fill="#f1edf8"/><g transform="rotate(-10 70 100)"><rect x="24" y="44" width="80" height="112" rx="16" fill="#fff" stroke="#1b1238" stroke-width="6"/><image href="/kit/6/pictures/cat.svg" x="32" y="66" width="64" height="64"/></g><g transform="rotate(10 130 100)"><rect x="96" y="44" width="80" height="112" rx="16" fill="#34276a" stroke="#1b1238" stroke-width="6"/></g></svg>'};
+const badge=(i,up,turn,score)=>`<div class="nm${up?' up':''}${turn===i?' t':''}" data-p="${i}" style="--c:${C[i]}">${NAME[i]}<span>${score}</span></div>`;
+function menu(){run++;$('#m').innerHTML=`<div class="menu">${[['dots','Dots and boxes'],['math','Quick math'],['pairs','Find the pairs']].map(([k,t])=>`<button data-g="${k}">${ART[k]}${t}</button>`).join('')}</div>`;ichu.say('Lay the screen flat. Sit across from each other. Pick a game.');tap($('.menu'),'button',b=>({dots,math,pairs})[b.dataset.g]())}
+function end(a,b,again){const w=a===b?-1:a>b?0:1;ichu.star();ichu.say(w<0?'The same! You both win. Shake hands.':`${NAME[w]} wins! Shake hands.`);const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#1b1238d0;display:grid;place-content:center;justify-items:center;gap:22px;color:#fff;text-align:center;z-index:9';d.innerHTML=`<h1 style="rotate:180deg">${w<0?'You both win!':NAME[w]+' wins!'}</h1><div class="mid"><button data-a style="color:var(--ink)">Play again</button><button data-m style="color:var(--ink)">Other games</button></div><h1>${w<0?'You both win!':NAME[w]+' wins!'}</h1>`;document.body.append(d);$('[data-a]',d).onclick=()=>{d.remove();again()};$('[data-m]',d).onclick=()=>{d.remove();menu()}}
+/* Draw a line. Close a box and you go again. */
+function dots(){
+ const n=4,m=innerWidth>innerHeight?6:4,W=m-1,H=innerWidth>innerHeight?n-1:5-1+1,L=new Map,own=new Map;let turn=0;const key=(x,y,v)=>x+','+y+','+v,s=100;
+ const boxes=()=>[0,1].map(i=>[...own.values()].filter(v=>v===i).length);
+ const draw=()=>{const[a,b]=boxes();$('#m').innerHTML=`<div class="bd">${badge(1,1,turn,b)}<svg viewBox="-34 -34 ${W*s+68} ${H*s+68}">${[...own].map(([k,v])=>{const[x,y]=k.split(',');return`<rect x="${x*s+4}" y="${y*s+4}" width="92" height="92" rx="14" fill="${C[v]}" class="pop" style="transform-box:fill-box;transform-origin:center"/>`}).join('')}${Array.from({length:H+1},(_,y)=>Array.from({length:W+1},(_,x)=>[x<W?[x,y,0]:0,y<H?[x,y,1]:0]).flat()).flat().filter(Boolean).map(([x,y,v])=>{const k=key(x,y,v),o=L.get(k),d=v?`M${x*s} ${y*s}V${(y+1)*s}`:`M${x*s} ${y*s}H${(x+1)*s}`;return`<g data-k="${o==null?k:''}" style="cursor:pointer"><path d="${v?`M${x*s-32} ${y*s+50}L${x*s} ${y*s+12}l32 38-32 38Z`:`M${x*s+50} ${y*s-32}l38 32-38 32-38-32Z`}" fill="#0000"/><path d="${d}" stroke="${o==null?'#ffffff55':'#fff'}" stroke-width="${o==null?10:14}" stroke-linecap="round"/></g>`}).join('')}${Array.from({length:(W+1)*(H+1)},(_,i)=>`<circle cx="${i%(W+1)*s}" cy="${(i/(W+1)|0)*s}" r="13" fill="#ffd23f"/>`).join('')}</svg>${badge(0,0,turn,a)}</div>`;
+  $('#m svg').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;const[x,y,v]=k.split(',').map(Number);L.set(k,turn);let got=0;for(const[a,b]of v?[[x-1,y],[x,y]]:[[x,y-1],[x,y]])if(a>=0&&b>=0&&a<W&&b<H&&[key(a,b,0),key(a,b+1,0),key(a,b,1),key(a+1,b,1)].every(q=>L.has(q))){own.set(a+','+b,turn);got++}ichu.sound(got?'right':'tap');if(!got)turn^=1;draw();if(own.size===W*H)setTimeout(()=>end(...boxes(),dots),700)}};
+ draw();ichu.say('Take turns. Tap between two dots to draw a line. Close a box to win it, and go again. Blue starts.');
+}
+/* Both see the same sum. The first right answer gets the point. Each side has its own size of numbers. */
+function math(){
+ const me=++run,sc=[0,0],big=[0,0];let q,lock;
+ const sum=l=>{const a=ichu.int(1,l?20:5),b=ichu.int(1,l?20:5);return{a,b,r:a+b}};
+ const draw=()=>{lock=false;const s=sum(0),hard=sum(1);q=[0,1].map(i=>big[i]?hard:s);$('#m').innerHTML=`<div class="side">${[1,0].map(i=>{const t=q[i],o=ichu.shuffle([t.r,...ichu.shuffle([t.r+1,t.r-1,t.r+2].filter(x=>x>0)).slice(0,2)]);return`<section class="p${i?' up':''}" style="--c:${C[i]}"><div class="sc">${Array.from({length:7},(_,k)=>`<i class="${k<sc[i]?'f':''}"></i>`).join('')}</div><h1>${t.a} + ${t.b} = ?</h1><div class="an">${o.map(v=>`<button data-i="${i}" data-v="${v}">${v}</button>`).join('')}</div></section>`}).join('<div class="mid"><button data-big="1" style="rotate:180deg;color:#e0202c"></button><button data-big="0" style="color:#1c5fe0"></button></div>')}</div>`;$$('[data-big]').forEach(b=>{b.textContent=big[b.dataset.big]?'Bigger numbers':'Small numbers'})};
+ $('#m').onclick=async e=>{const b=e.target.closest('button');if(!b||me!==run||lock)return;if(b.dataset.big){big[b.dataset.big]^=1;return draw()}const i=+b.dataset.i;if(+b.dataset.v!==q[i].r){b.classList.add('no');b.disabled=true;$$(`[data-i="${i}"]`).forEach(x=>{x.disabled=true});ichu.sound('wrong');setTimeout(()=>{if(!lock)$$(`[data-i="${i}"]`).forEach(x=>{x.disabled=x===b})},900);return}lock=true;b.classList.add('yes');sc[i]++;ichu.sound('right');await wait(900);if(me!==run)return;if(sc[i]===7){$('#m').onclick=null;return end(...sc,math)}draw()};
+ draw();ichu.say('First right answer gets the point. Seven points wins. A grown-up can pick bigger numbers.');
+}
+function pairs(){
+ const set=ichu.shuffle(['cat','dog','frog','lion','panda','fox','bee','star','rocket','apple','fish','duck','crab','tiger']).slice(0,10),deck=ichu.shuffle([...set,...set]),sc=[0,0];let turn=0,open=[],left=10,lock=false;const n=innerWidth>innerHeight?5:4;
+ $('#m').innerHTML=`<div class="bd"><div id="t1"></div><div class="crd" style="--n:${n};grid-auto-rows:minmax(0,1fr)">${deck.map((p,i)=>`<button data-i="${i}" aria-label="Card ${i+1}">${pic(p)}</button>`).join('')}</div><div id="t0"></div></div>`;const t=()=>[0,1].forEach(i=>{$('#t'+i).innerHTML=badge(i,i===1,turn,sc[i])});t();
+ tap($('.crd'),'button',async b=>{if(lock||b.classList.contains('o'))return;b.classList.add('o');ichu.sound('tap');open.push(b);if(open.length<2)return;lock=true;const[x,y]=open;if(deck[x.dataset.i]===deck[y.dataset.i]){await wait(350);for(const c of open){c.classList.add('d');c.style.setProperty('--c',C[turn]+'55')}sc[turn]++;left--;ichu.sound('right');t();if(!left)setTimeout(()=>end(...sc,pairs),800)}else{await wait(1100);open.forEach(c=>c.classList.remove('o'));turn^=1;t()}open=[];lock=false});
+ ichu.say('Take turns. Find two that match, and go again. Blue starts.');
+}
+ichu.start(menu);
+</script>
+</body>
+</html>

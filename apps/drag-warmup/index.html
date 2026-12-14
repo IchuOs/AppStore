@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drag Warm-Up</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.screen{max-width:none;padding-top:0;grid-template-rows:minmax(0,1fr)}.card{padding:0;display:block;position:relative;overflow:hidden}.card>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.mv{cursor:grab}.home{transition:transform .25s}
+</style>
+</head>
+<body>
+<main class="screen"><section class="card" id="stage"></section></main>
+<script>
+let round=0,level=0;const NS='http://www.w3.org/2000/svg';
+/* Drops snap when they are close, and slide home when they are not. */
+function play(bg,items,spots,{say,done}){
+ return new Promise(end=>{
+  $('#stage').innerHTML=`<svg viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet" style="overflow:visible">${bg}</svg>`;const svg=$('#stage svg');ichu.say(say);let left=items.length;
+  items.forEach((it,i)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','mv');g.dataset.i=i;g.innerHTML=it.svg;svg.append(g);let x=it.x,y=it.y,ox,oy;const put=()=>{g.style.transform=`translate(${x}px,${y}px)`};put();
+   drag(g,{start(e){if(g.done)return false;g.classList.remove('home');svg.append(g);const[a,b]=inSvg(svg,e);ox=x-a;oy=y-b;ichu.sound('tap')},move(e){const[a,b]=inSvg(svg,e);x=a+ox;y=b+oy;put()},
+    end(){const s=spots.find(s=>!s.full&&s.ok(it)&&Math.hypot(s.x-x,s.y-y)<(s.r||110));g.classList.add('home');if(s){if(!s.many)s.full=true;g.done=true;x=s.x;y=s.y;put();ichu.sound(500+60*(items.length-left));s.hit?.(g,it);if(!--left)setTimeout(async()=>{ichu.star();await done?.();end()},450)}else{const wrong=spots.some(s=>Math.hypot(s.x-x,s.y-y)<(s.r||110));x=it.x;y=it.y;put();if(wrong)ichu.sound('wrong')}}})});
+ })}
+const img=(n,s)=>`<rect x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" fill="#0000"/><image href="/kit/6/pictures/${n}.svg" x="${-s/2}" y="${-s/2}" width="${s}" height="${s}"/>`;
+const FOOD=[['monkey','mango','the monkey','a mango'],['hen','corn','the hen','corn'],['cat','fish','the cat','a fish'],['panda','leaf','the panda','a leaf'],['dog','bone','the dog','a bone'],['snail','apple','the snail','an apple']];
+const BONE='<g transform="rotate(-25)"><rect x="-70" y="-60" width="140" height="120" fill="#0000"/><g fill="#fff" stroke="#d5c9b0" stroke-width="5"><path d="M-34-12a17 17 0 1 0-22 14a17 17 0 1 0 22 14H34a17 17 0 1 0 22-14a17 17 0 1 0-22-14Z"/></g></g>';
+const GRASS='<path d="M-900-900H1900V1500H-900Z" fill="#c9eefb"/><circle cx="820" cy="60" r="44" fill="#ffd23f"/><path d="M-900 330Q200 250 460 310T1900 280V1500H-900Z" fill="#9bdc9b"/><path d="M-900 430Q240 390 480 420T1900 400V1500H-900Z" fill="#62c07b"/>';
+async function feed(){
+ const n=level<1?2:3,set=ichu.shuffle(FOOD).slice(0,n),gap=900/n;
+ await play(GRASS+set.map((f,i)=>`<g id="a${i}" style="transform-box:fill-box;transform-origin:50% 100%"><g transform="translate(${gap*(i+.5)} 190)">${img(f[0],210)}</g></g>`).join(''),ichu.shuffle(set).map((f,i)=>({k:f[1],x:gap*(i+.5),y:460,svg:f[1]==='bone'?BONE:img(f[1],130)})),set.map((f,i)=>({x:gap*(i+.5),y:200,r:150,ok:it=>it.k===f[1],hit(g){g.style.transition='transform .3s,opacity .3s';setTimeout(()=>{g.style.opacity=0;if(!ichu.calm)$('#a'+i).animate([{transform:'scale(1)'},{transform:'scale(1.12,.9)'},{transform:'scale(.94,1.08)'},{transform:'scale(1)'}],{duration:500})},200)}})),{say:`Who eats what? Give ${set[0][2]} ${set[0][3]}. Drag the food.`,done:()=>wait(1300)});
+}
+async function face(){
+ const eye='<circle r="30" fill="#fff"/><circle cx="4" cy="4" r="15" fill="#1b1238"/><circle cx="10" cy="-3" r="5" fill="#fff"/>',P=[
+  {k:'eye',svg:eye},{k:'eye',svg:eye},{k:'nose',svg:'<ellipse rx="34" ry="27" fill="#f0343c"/><path d="M8-26a34 27 0 0 1-4 53q22-24 4-53" fill="#b81637"/><ellipse cx="-12" cy="-10" rx="8" ry="5" fill="#fff" opacity=".7"/>'},{k:'mouth',svg:'<path d="M-64-16Q0 10 64-16Q50 46 0 46T-64-16Z" fill="#7a1038"/><path d="M-30 30Q0 8 30 30Q16 46 0 46T-30 30Z" fill="#ff7aa8"/>'},
+  {k:'hat',svg:'<path d="M0-96L70 34H-70Z" fill="#1c5fe0"/><path d="M0-96L70 34H20Z" fill="#1247b0"/><circle cy="-98" r="18" fill="#ffd23f"/><rect x="-82" y="24" width="164" height="26" rx="13" fill="#ffd23f"/>'},...(level>1?[{k:'ear',svg:'<circle r="36" fill="#f3b98a"/><circle r="18" fill="#e08f5c"/>'},{k:'ear',svg:'<circle r="36" fill="#f3b98a"/><circle r="18" fill="#e08f5c"/>'}]:[])];
+ const S=[['eye',-58,-34],['eye',58,-34],['nose',0,26],['mouth',0,92],['hat',0,-196],...(level>1?[['ear',-176,0],['ear',176,0]]:[])],at=[[110,120],[110,290],[790,120],[790,300],[120,460],[790,470],[240,490]],mix=ichu.shuffle(at);
+ await play(`<path d="M-900-900H1900V1500H-900Z" fill="#ffe9c2"/><path d="M-900 440H1900V1500H-900Z" fill="#ffd08a"/><g transform="translate(450 310)"><circle r="170" fill="#ffd9b0"/><path d="M40-165a170 170 0 0 1-40 335q120-150 40-335" fill="#f3b98a"/>${S.map(([k,x,y])=>k==='hat'?`<path d="M${x} ${y-96}L${x+70} ${y+34}H${x-70}Z" fill="none" stroke="#8d80b5" stroke-width="5" stroke-dasharray="10 9"/>`:`<ellipse cx="${x}" cy="${y}" rx="${k==='mouth'?62:34}" ry="${k==='mouth'?30:32}" fill="none" stroke="#8d80b5" stroke-width="5" stroke-dasharray="10 9"/>`).join('')}</g>`,P.map((p,i)=>({...p,x:mix[i][0],y:mix[i][1]})),S.map(([k,x,y])=>({x:450+x,y:310+y,r:k==='mouth'||k==='hat'?110:78,ok:it=>it.k===k})),{say:'This face is empty! Drag the parts to where they go.',done:()=>wait(1600)});
+}
+async function puzzle(){
+ const who=ichu.pick(['lion','panda','frog','fox','tiger','pig','dog','monkey','cow']),[c,r]=level<1?[2,1]:level<2?[2,2]:[3,2],w=level>1?350:390,h=w,pw=w/c,ph=h/r,X=c===2&&r===1?250:240,at=ichu.shuffle(Array.from({length:c*r},(_,i)=>[c*r>4?[620,790][i%2]:c*r===2?660+(i%2)*30:[610,800][i%2],c*r===2?150+i*250:90+(i/2|0)*(c*r>4?185:250)]));
+ await play(`<path d="M-900-900H1900V1500H-900Z" fill="#e2dcf7"/><rect x="${X-w/2-12}" y="${280-h/2-12}" width="${w+24}" height="${h+24}" rx="30" fill="#fff"/><image href="/kit/6/pictures/${who}.svg" x="${X-w/2}" y="${280-h/2}" width="${w}" height="${h}" opacity=".28"/>${Array.from({length:c*r},(_,i)=>`<rect x="${X-w/2+(i%c)*pw}" y="${280-h/2+(i/c|0)*ph}" width="${pw}" height="${ph}" fill="none" stroke="#8d80b5" stroke-width="3" stroke-dasharray="9 8"/>`).join('')}<defs><clipPath id="pc"><rect x="${-pw/2}" y="${-ph/2}" width="${pw}" height="${ph}" rx="10"/></clipPath></defs>`,
+  Array.from({length:c*r},(_,i)=>({k:i,x:at[i][0],y:at[i][1],svg:`<g clip-path="url(#pc)"><rect x="${-pw/2}" y="${-ph/2}" width="${pw}" height="${ph}" fill="#fff6dc"/><image href="/kit/6/pictures/${who}.svg" x="${-pw/2-(i%c)*pw}" y="${-ph/2-(i/c|0)*ph}" width="${w}" height="${h}"/></g><rect x="${-pw/2}" y="${-ph/2}" width="${pw}" height="${ph}" rx="10" fill="none" stroke="#1b1238" stroke-width="3" opacity=".35"/>`})),Array.from({length:c*r},(_,i)=>({x:X-w/2+(i%c+.5)*pw,y:280-h/2+((i/c|0)+.5)*ph,r:90,ok:it=>it.k===i})),{say:'Put the picture together.',done:async()=>{ichu.say(`It is a ${who}!`);await wait(1500)}});
+}
+ichu.start(async({saved})=>{round=saved?.round|0;for(;;){level=Math.min(2,round/3|0);await[feed,face,puzzle][round%3]();round++;ichu.save({round})}});
+</script>
+</body>
+</html>

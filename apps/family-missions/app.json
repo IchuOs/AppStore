@@ -1,0 +1,11 @@
+{
+  "name": "Family Missions",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Do something together, away from the screen.",
+  "group": "Play",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#5fd08a", "#0f8f58"],
+  "uses": []
+}

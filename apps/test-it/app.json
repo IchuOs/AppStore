@@ -1,0 +1,11 @@
+{
+  "name": "Test It",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Will it sink or float? Guess, test it, and write down the result.",
+  "group": "Learn",
+  "skills": ["Sink or float", "Magnets"],
+  "ages": [5, 8],
+  "colors": ["#45cdcb", "#07879b"],
+  "uses": []
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Pattern Lab",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Find what comes next in shapes, colors, sounds and numbers.",
+  "group": "Learn",
+  "skills": ["Two-part patterns", "Three-part patterns", "Growing number patterns"],
+  "ages": [5, 8],
+  "colors": ["#4f9dff", "#1c5fe0"],
+  "uses": []
+}

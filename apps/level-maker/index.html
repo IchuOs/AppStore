@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Maker</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<link rel="stylesheet" href="/kit/6/blocks.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<script src="/kit/6/blocks.js"></script>
+<script src="/kit/6/grid.js"></script>
+<script src="/kit/6/defs.js"></script>
+<style>
+.paint{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;background:#ffffffd9;border-radius:26px;padding:12px}.paint button{width:84px;height:84px;border-radius:22px;background:#fff;padding:10px;font-size:15px;font-weight:600}.paint button[aria-pressed=true]{outline:5px solid var(--ink)}.paint svg,.paint img{width:100%;height:100%}
+.side{display:grid;gap:14px;align-content:center;justify-items:center;background:#fffffff7;border-radius:30px;padding:20px;text-align:center}.slots{display:flex;gap:10px}.slots button{width:70px;height:70px;border-radius:20px;background:#ece7f6;font-weight:700;font-size:24px}.slots button.has{background:var(--green);color:#fff}.slots button[aria-pressed=true]{outline:5px solid var(--ink)}
+.two{display:grid;gap:12px;min-height:0;grid-template-rows:minmax(0,1fr) auto}[hidden]{display:none!important}.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+<main class="lab"><section class="stage1" id="stage"></section><section id="make" class="two"><div class="side"><h2>Draw your level</h2><p>Pick a thing, then tap the squares.</p><div class="slots" id="slots"></div><div class="row"><button class="button" id="clear" style="background:#ece7f6;color:var(--ink)">Empty it</button><button class="button" id="try">Play it</button></div></div><div class="paint" id="paint"></div></section><section id="play" class="two" hidden><div id="code"></div><button class="button" id="back">Change the level</button></section></main>
+<script>
+const empty=()=>({w:6,h:5,s:[0,4,1],g:[5,0],x:['2,2','3,2']});let levels=[empty(),null,null,null],at=0,tool='rock',board,blocks;
+const lv=()=>levels[at]??=empty(),save=()=>ichu.save({levels,at});
+const TOOLS={rock:[`<svg viewBox="-50 -50 100 100">${ROCK.park}</svg>`,'Rock'],robot:[`<svg viewBox="-50 -50 100 100">${ROBO}</svg>`,'Robot. Tap it again to turn it'],star:[`<svg viewBox="-50 -50 100 100">${GOALS.star}</svg>`,'Star'],empty:[ico('x'),'Take away']};
+function draw(){board=Board($('#stage'),lv(),{look:'park'});
+ $('#paint').innerHTML=Object.entries(TOOLS).map(([k,[i,t]])=>`<button data-t="${k}" aria-pressed="${k===tool}" aria-label="${t}">${i}</button>`).join('');
+ $('#slots').innerHTML=levels.map((l,i)=>`<button data-s="${i}" class="${l?'has':''}" aria-pressed="${i===at}" aria-label="Level ${i+1}">${i+1}</button>`).join('')}
+function put(c){
+ const l=lv(),[a,b]=c.split(',').map(Number),s=l.s[0]===a&&l.s[1]===b,g=l.g[0]===a&&l.g[1]===b;
+ if(tool==='robot'){if(s)l.s[2]=(l.s[2]+1)%4;else if(!g){l.s=[a,b,l.s[2]];l.x=l.x.filter(q=>q!==c)}else return no($('#stage'))}
+ else if(tool==='star'){if(s)return no($('#stage'));l.g=[a,b];l.x=l.x.filter(q=>q!==c)}
+ else if(s||g)return no($('#stage'));else if(tool==='rock')l.x=l.x.includes(c)?l.x.filter(q=>q!==c):[...l.x,c];else l.x=l.x.filter(q=>q!==c);
+ ichu.sound('tap');draw();save();
+}
+tap($('#stage'),'[data-c]',e=>{if(!$('#make').hidden)put(e.dataset.c)});
+tap($('#paint'),'button',b=>{tool=b.dataset.t;draw();ichu.say(TOOLS[tool][1])});
+tap($('#slots'),'button',b=>{at=+b.dataset.s;draw();save()});
+$('#clear').onclick=()=>{levels[at]={...empty(),x:[]};draw();save()};
+$('#try').onclick=()=>{if(!route(lv())){ichu.sound('wrong');return ichu.say('There is no way to the star. Take some rocks away.')}$('#make').hidden=true;$('#play').hidden=false;blocks.prog=[];ichu.say('Can you beat this level? Pass the laptop to a friend!')};
+$('#back').onclick=()=>{blocks.stop();$('#make').hidden=false;$('#play').hidden=true;draw();ichu.say('Draw your level.')};
+ichu.start(({saved})=>{if(Array.isArray(saved?.levels)){levels=saved.levels;at=saved.at|0}
+ blocks=Blocks($('#code'),{defs:BOT,palette:['U','G','D','H','R'],max:24,onchange(){if(board&&!blocks?.running)board.reset()},async onrun(){if(!blocks.count)return ichu.say('Add some arrows first.');board.reset();await drive(blocks,board);if(board.home){board.cheer();ichu.star();ichu.say('You beat the level!')}else{ichu.say('Not yet. Look where it stopped.');await wait(700);board.reset()}}});
+ draw();ichu.say('Make a level for someone. Tap the rock, then tap the squares.')});
+</script>
+</body>
+</html>

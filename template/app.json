@@ -1,0 +1,12 @@
+{
+  "name": "My App",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "One short line that says what the child does.",
+  "group": "Learn",
+  "skills": ["One skill"],
+  "ages": [5, 8],
+  "colors": ["#3fd08a", "#0f9a63"],
+  "uses": [],
+  "draft": true
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robo Coder</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<link rel="stylesheet" href="/kit/6/blocks.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<script src="/kit/6/blocks.js"></script>
+<script src="/kit/6/grid.js"></script>
+<script src="/kit/6/defs.js"></script>
+<script src="/kit/6/levels.js"></script>
+</head>
+<body>
+<main class="lab"><section class="stage1" id="stage"></section><section id="code"></section></main>
+<script>
+const HOW=['Put the arrows in order so I reach the star.','Put the arrows in order so I reach the star.','Too many steps! Put arrows inside repeat, and choose how many times.','Find the part that comes again and again. Put it inside repeat.','Now I turn on the spot. Forward walks the way I look.','Put forward and the turns inside repeat.','Repeat until the star. If there is a rock in front, turn. Then walk.'];
+let steps,puz,board,tries,blocks,told=-1;
+function fresh(){
+ const s=steps.level;puz=PUZZLES.puzzle(s);tries=0;board=Board($('#stage'),puz.lv,{look:['park','park','sea','sea','space','space','paper'][s]});
+ blocks.max=puz.max;blocks.palette=puz.palette;blocks.prog=s===2?[{k:'R',n:2,in:[]}]:s===6?[{k:'U1',in:[]}]:[];
+ ichu.say(told===s?ichu.pick(['Here is a new one. Can you get me to the star?','Help me reach the star!','Where do I go now?']):HOW[s]);told=s;
+}
+ichu.start(({saved})=>{
+ steps=Ladder(saved,PUZZLES.stages);
+ blocks=Blocks($('#code'),{defs:BOT,palette:['U'],program:[],onchange(){if(board&&!blocks?.running)board.reset()},async onrun(){
+  if(!blocks.count)return ichu.say('Tap a block first. Then press the green button.');
+  board.reset();const ok=await drive(blocks,board);tries++;
+  if(board.home){board.cheer();ichu.answer({skill:puz.skill,ok:tries===1,question:puz.skill+' puzzle',given:tries===1?'':`${tries} tries`,right:'Reached the star'});steps.done(tries<=2);ichu.save(steps.data);ichu.star();await wait(1900);fresh()}
+  else{ichu.say(tries>=3?'Nearly. Look at the last step that worked. What comes after it?':ok?'I stopped too early. What comes next?':'Bump! Look at the step before the bump.');await wait(700);board.reset()}
+ }});
+ fresh();
+});
+</script>
+</body>
+</html>

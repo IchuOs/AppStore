@@ -1,0 +1,11 @@
+{
+  "name": "Cup Robot",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Write arrows for stacking cups. A grown-up is the robot!",
+  "group": "Learn",
+  "skills": ["Writing exact steps"],
+  "ages": [5, 8],
+  "colors": ["#33d1c9", "#07879b"],
+  "uses": []
+}

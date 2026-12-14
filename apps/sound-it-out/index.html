@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound It Out</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.tiles{display:flex;gap:var(--g,34px);transition:gap .5s}.tiles button{min-width:clamp(86px,19vmin,160px);height:clamp(110px,25vmin,200px);padding:0 14px;border-radius:30px;background:#eaf1ff;font-size:clamp(60px,15vmin,120px);font-weight:700;transition:background .2s,border-radius .4s}.tiles .on{background:var(--yellow)}.tiles.join{--g:4px}.tiles.join button{background:#cfe0ff;border-radius:16px}
+.tiles .q{background:none;border:6px dashed #8d80b5;color:#8d80b5}.bar{width:min(90%,560px);height:56px;border-radius:99px;background:#ece7f6;position:relative;touch-action:none}.bar i{position:absolute;left:0;top:0;width:56px;height:56px;border-radius:50%;background:var(--blue);display:grid;place-items:center;color:#fff;padding:14px;cursor:grab}.bar i svg{width:100%}
+.answer .pic{width:clamp(72px,14vmin,120px);height:clamp(72px,14vmin,120px);display:block;margin:auto}.big{width:clamp(110px,26vmin,210px)}
+</style>
+</head>
+<body>
+<main class="screen"><section class="card" id="card"></section><div id="a"></div></main>
+<script>
+/* Each word is cut into its sounds. */
+const WORDS=[[['c','a','t'],['s','u','n'],['b','u','s'],['c','u','p'],['h','a','t'],['b','e','d'],['d','o','g'],['p','i','g'],['b','u','g'],['h','e','n'],['f','o','x'],['b','o','x'],['n','e','t'],['p','a','n'],['j','a','m'],['m','u','g'],['l','o','g']],
+ [['sh','i','p'],['f','i','sh'],['sh','e','ll'],['ch','i','ck'],['d','u','ck'],['r','o','ck'],['b','e','ll'],['b','ee'],['m','oo','n'],['b','oo','k']],
+ [['f','r','o','g'],['s','t','ar'],['d','r','u','m'],['f','l','a','g'],['c','r','a','b'],['t','r','ee'],['s','n','ai','l'],['c','oi','n']]];
+const SKILL=['Short words','Two letters, one sound','Blending sounds'];
+const LIKE={a:'apple',b:'bus',c:'cat',d:'dog',e:'egg',f:'fish',g:'goat',h:'hat',i:'igloo',j:'jam',l:'leaf',m:'moon',n:'net',o:'octopus',p:'pig',r:'rocket',s:'sun',t:'tree',u:'up',x:'box',sh:'ship',ch:'chick',ck:'duck',ll:'shell',ee:'tree',oo:'moon',ar:'star',ai:'rain',oi:'coin'};
+const LAST=['x','ck','ll'],hear=s=>s==='oo'&&w==='book'?'o, o, like in book':`${s.length>1&&!['sh','ch'].includes(s)?[...s].join(', '):s}, like in ${LIKE[s]}`;
+const VOW=['a','e','i','o','u'],CONS=['b','c','d','f','g','h','l','m','n','p','r','s','t'],TWO=['sh','ch','ck','ll','ee','oo'],MORE=['ar','ai','oi','ee'];
+let steps,last='',w='',n=0;
+const all=WORDS.flat().map(p=>p.join(''));
+async function next(){
+ const l=steps.level,p=ichu.pick(WORDS[l].filter(p=>p.join('')!==last));w=last=p.join('');const ok=await(n++%3===2?missing(p,l):blend(p,l));steps.done(ok);ichu.save(steps.data);next();
+}
+/* Slide under the letters, or tap them, then find the picture. */
+async function blend(p,l){
+ $('#card').innerHTML=`<div class="tiles">${p.map((s,i)=>`<button data-i="${i}">${s}</button>`).join('')}</div><div class="bar"><i>${ico('right')}</i></div>`;
+ const t=$('.tiles'),bar=$('.bar'),b=$('.bar i');let at=-1,go=false;ichu.say('Slide the blue ball under the letters. What word is it?');
+ const light=i=>{$$('button',t).forEach((x,j)=>x.classList.toggle('on',j===i));if(i>=0&&i!==at){at=i;ichu.say(hear(p[i]))}};
+ tap(t,'button',x=>{at=-1;light(+x.dataset.i)});
+ const o=ichu.shuffle(all.filter(x=>x!==w&&(x[0]===w[0]||x.length===w.length))).slice(0,2);
+ const row=$('#a'),done=ask({row,options:ichu.shuffle([w,...o]).map(v=>({v,label:v,html:pic(v)})),right:w,skill:SKILL[l],question:`Read the word ${w}`});
+ drag(b,{move(e){const r=bar.getBoundingClientRect(),k=Math.min(1,Math.max(0,(e.clientX-r.x-28)/(r.width-56)));b.style.left=`calc(${k*100}% - ${k*56}px)`;light(Math.min(p.length-1,k*p.length|0));if(k>.97&&!go){go=true;setTimeout(()=>{light(-1);t.classList.add('join');ichu.say('Say it fast! Which picture is it?')},900)}}});
+ row.addEventListener('click',e=>{if(e.target.closest('.yes')){t.classList.add('join');setTimeout(()=>ichu.say(w),500)}});
+ const ok=await done;await wait(500);return ok;
+}
+async function missing(p,l){
+ const i=l===1?p.findIndex(s=>s.length===2):l===2&&p.some(s=>MORE.includes(s))?p.findIndex(s=>MORE.includes(s)):ichu.int(0,p.length-1),r=p[i],same=r.length===2?(VOW.includes(r[0])?['ee','oo','ar','ai']:['sh','ch','ck','ll']):VOW.includes(r)?VOW:CONS;
+ /* A wrong choice must not make another word we know, such as bug and mug. */
+ const o=ichu.shuffle(same.filter(s=>s!==r&&!REAL.has([...p.slice(0,i),s,...p.slice(i+1)].join(''))&&!(r==='c'&&s==='k')&&!(LAST.includes(r)&&s==='c'))).slice(0,2);
+ $('#card').innerHTML=`<img class="big" src="/kit/6/pictures/${w}.svg" alt="${w}"><div class="tiles join">${p.map((s,j)=>`<button class="${j===i?'q':''}">${j===i?'?':s}</button>`).join('')}</div>`;
+ const done=ask({row:$('#a'),options:ichu.shuffle([r,...o]).map(v=>({v})),right:r,say:`This is ${w}. Which letters are missing?`.replace('letters are',r.length>1?'letters are':'letter is'),skill:SKILL[l],question:`${w} with a missing part`});
+ $('#a').addEventListener('click',e=>{if(e.target.closest('.yes')){const q=$('.tiles .q');if(q){q.textContent=r;q.className='on'}}});const ok=await done;ichu.say(w);await wait(900);return ok;
+}
+/* Real words that a swapped letter could make, so that a question never has two right answers. */
+const REAL=new Set('bat cat fat hat mat pat rat sat cut cot can cap car bun fun gun nun run sun sin son bud bug bum but bus cub cud cup pup sup hot hit hut hug bad bed bid led fed red bet beg big dig pig fig wig rig dog dig dug fog hog log cog jog bog lot leg lag lug pit pin pip peg pug pen pan pin pun fan man ban tan ran van hen den men ten ham hem him net not nut bet get let met pet set wet jet fox box pox fax fix six mix ram jam yam dam mug mud mum hum rug tug map mad mat mag lip sip tip hip rip dip nip ship shop shed ell bell fell tell well sell cell hell dish fish wish chin chip chick chock check chuck thick trick duck dock deck dick luck lock lack lick tuck tick tack rock rack sack sock sick suck bee see fee book cook look hook took nook boot moon soon noon flag flog frog slag snag drum drug drag crab grab star stir tree free three snail trail coin corn'.split(' '));
+ichu.start(({saved})=>{steps=Ladder(saved,3);next()});
+</script>
+</body>
+</html>

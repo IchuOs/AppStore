@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garden Artist</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<link rel="stylesheet" href="/kit/6/blocks.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<script src="/kit/6/blocks.js"></script>
+<style>
+.stage1{padding:0}.stage1>svg{display:block}.new{animation:pop .35s;transform-box:fill-box;transform-origin:50% 100%}
+</style>
+</head>
+<body>
+<main class="lab"><section class="stage1" id="stage"></section><section style="display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-height:0"><div id="code"></div><div class="seg" id="ideas"></div></section></main>
+<script>
+const PET=['#f0343c','#ff8fb7','#ffb01f','#8a4fd0','#4f9dff','#ffffff'],SPOT=[[120,160],[320,120],[520,170],[205,360],[430,370]];
+const DEFS={P:{t:'Petal',i:'<svg viewBox="0 0 100 100"><path d="M50 92Q12 56 50 8Q88 56 50 92Z" fill="#ffd0df"/><path d="M50 92Q88 56 50 8Q62 50 50 92Z" fill="#ff8fb7"/></svg>',c:'#d6246a'},T:{t:'Turn',i:ico('turnR'),c:'#1c5fe0',n:[1,6,2]},K:{t:'Next color',i:'<svg viewBox="0 0 100 100"><circle cx="34" cy="36" r="18" fill="#f0343c"/><circle cx="66" cy="36" r="18" fill="#ffd23f"/><circle cx="50" cy="64" r="18" fill="#4f9dff"/></svg>',c:'#0f8f58'},
+ B:{t:'Bigger petals',i:ico('plus'),c:'#7434db'},N:{t:'Next flower',i:ico('right'),c:'#07879b'},R:{t:'Repeat',i:ico('again'),c:'#f08a12',box:true,loop:'times',n:[2,12,6]}};
+const IDEAS=[[{k:'R',n:6,in:[{k:'P'},{k:'T',n:2}]}],[{k:'R',n:4,in:[{k:'P'},{k:'T',n:3}]},{k:'K'},{k:'T',n:1},{k:'R',n:4,in:[{k:'P'},{k:'T',n:3}]}],[{k:'R',n:5,in:[{k:'R',n:6,in:[{k:'P'},{k:'T',n:2}]},{k:'K'},{k:'N'}]}]];
+let blocks,spot,turn,col,big,petals,best=0;
+function clear(){spot=turn=col=0;big=1;petals=0;$('#stage').innerHTML=`<svg viewBox="0 0 640 540" style="overflow:visible" role="img" aria-label="Garden"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#9fe3f5"/><stop offset="1" stop-color="#eafbe6"/></linearGradient></defs><path d="M-400-400H1200V900H-400Z" fill="url(#s)"/><circle cx="590" cy="30" r="36" fill="#ffd23f"/><path d="M-400 330Q100 270 400 320T1200 300V1200H-400Z" fill="#8fd694"/><path d="M-400 430Q150 390 420 430T1200 410V1200H-400Z" fill="#5fbf78"/>${SPOT.map(([x,y],i)=>`<g id="f${i}" opacity="${i?.25:1}"><path d="M${x} ${y}Q${x+8} ${y+70} ${x} ${y+130}M${x} ${y+90}q26-26 44-12q-10 24-44 12" stroke="#0f8f58" stroke-width="8" fill="#3fb96b" stroke-linecap="round"/><g class="p" transform="translate(${x} ${y})"></g><circle cx="${x}" cy="${y}" r="15" fill="#ffd23f"/><path d="M${x} ${y+15}a15 15 0 0 0 0-30q12 14 0 30" fill="#f2b600"/></g>`).join('')}</svg>`}
+async function act(b){
+ if(b.k==='P'){$(`#f${spot}`).setAttribute('opacity',1);$(`#f${spot} .p`).insertAdjacentHTML('beforeend',`<g transform="rotate(${turn*30}) scale(${big})"><g class="new"><path d="M0-6Q-30-40 0-78Q30-40 0-6Z" fill="${PET[col]}" stroke="#1b123822" stroke-width="2"/><path d="M0-6Q30-40 0-78Q10-40 0-6Z" fill="#1b1238" opacity=".14"/></g></g>`);petals++;ichu.sound(392+turn%12*36)}
+ else if(b.k==='T')turn+=b.n;else if(b.k==='K')col=(col+1)%PET.length;else if(b.k==='B')big=Math.min(1.45,big+.15);else{spot=(spot+1)%SPOT.length;turn=0}
+ await wait(b.k==='P'?170:70);
+}
+async function run(){if(!blocks.count)return ichu.say('Tap the petal first.');clear();const ok=await blocks.run({act});if(!ok)return;if(petals>=4&&petals!==best){best=petals;ichu.star()}ichu.say(petals<4?'A lonely petal! Put petal and turn inside repeat.':petals>20?`A whole garden! You made ${petals} petals with ${blocks.count} blocks.`:'Lovely! Change a number and run it again.')}
+$('#ideas').innerHTML=IDEAS.map((_,i)=>`<button data-i="${i}" aria-label="Idea ${i+1}"><svg viewBox="0 0 100 100">${(i<2?[[50,50,1]]:[[28,30,.55],[72,34,.55],[50,74,.55]]).map(([x,y,z],j)=>`<g transform="translate(${x} ${y}) scale(${z})">${Array.from({length:i===1?8:6},(_,n)=>`<path d="M0 0Q-15-22 0-44Q15-22 0 0Z" fill="${PET[i===1?n%2:j]}" transform="rotate(${n*(i===1?45:60)})"/>`).join('')}<circle r="10" fill="#ffd23f"/></g>`).join('')}</svg></button>`).join('');
+tap($('#ideas'),'button',b=>{blocks.stop();setTimeout(()=>{blocks.prog=IDEAS[b.dataset.i];run()},350)});
+ichu.start(({saved})=>{clear();blocks=Blocks($('#code'),{defs:DEFS,palette:['P','T','K','B','N','R'],max:14,program:Array.isArray(saved?.prog)?saved.prog:[{k:'P'},{k:'T',n:2}],onrun:run,onchange(p){if(blocks)ichu.save({prog:p})}});ichu.say('Here is one petal and a turn. Put them inside repeat to make a flower.')});
+</script>
+</body>
+</html>

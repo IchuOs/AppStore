@@ -1,0 +1,11 @@
+{
+  "name": "World Explorer",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Spin the globe and meet each country’s animal, food and hello.",
+  "group": "Learn",
+  "skills": ["Countries of the world"],
+  "ages": [5, 8],
+  "colors": ["#4f9dff", "#1247b0"],
+  "uses": []
+}

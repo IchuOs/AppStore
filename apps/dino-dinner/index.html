@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dino Dinner</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="questions.js"></script>
+<style>
+.card{padding:0;display:block;position:relative;overflow:hidden;background:linear-gradient(#d9f4ff,#fff4d6 70%)}
+.card>svg{width:100%;height:100%;display:block;overflow:visible}
+#jaw{transform-origin:300px 196px;transform-box:view-box}
+.chomp #jaw{animation:chomp .28s 4 alternate}.chomp #dino{animation:hop .28s 4 alternate}
+@keyframes chomp{to{transform:rotate(16deg)}}@keyframes hop{to{transform:translateY(-7px)}}
+.berry{transform-box:fill-box;transform-origin:center}.new{animation:pop .4s backwards}
+text{font-family:Lexend,sans-serif;font-weight:600;letter-spacing:-.02em}
+</style>
+</head>
+<body>
+<main class="screen">
+  <section class="card" id="scene"></section>
+  <div class="answers" id="answers"></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s)
+let state = { level: 0, run: [] }, last = 0
+
+const spot = (i, full) => { // berries sit in rows of five, as on a ten frame
+  const rows = full / 5, size = full === 20 ? 47 : 58, x0 = 560 - size * 2, y0 = 236 - size * (rows - 1) / 2
+  return [x0 + (i % 5) * size, y0 + Math.floor(i / 5) * size, size * 0.36]
+}
+const hole = (i, full) => { const [x, y, r] = spot(i, full); return `<circle cx="${x}" cy="${y}" r="${r}" fill="#e9e2f7" stroke="#cdc2ea" stroke-width="3" stroke-dasharray="6 7"/>` }
+const berry = (i, full, wait = -1) => {
+  const [x, y, r] = spot(i, full)
+  return `<g class="berry${wait >= 0 ? ' new' : ''}"${wait >= 0 ? ` style="animation-delay:${wait * 90}ms"` : ''}><circle cx="${x}" cy="${y}" r="${r}" fill="#f0343c"/><path d="M${x + r * 0.4} ${y - r * 0.92}a${r} ${r} 0 0 1 0 ${r * 1.84}q${r * 0.5} ${-r * 0.9} 0 ${-r * 1.84}" fill="#b81637"/><path d="M${x} ${y - r * 0.8}q0 ${-r * 0.5} ${r * 0.5} ${-r * 0.7}" stroke="#0b7a4b" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${x - r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.2}" fill="#fff" opacity=".8"/></g>`
+}
+const DINO = `<g id="dino"><path d="M104 246Q70 292 18 284Q36 346 112 330Z" fill="#129a5b"/>
+ <path d="M78 356Q60 236 150 226Q176 220 178 186V132Q178 72 240 72H300Q352 72 352 122V150Q352 172 326 172H262V250Q276 300 262 356H214V324H132V356Z" fill="#3fb96b"/>
+ <path d="M262 172V250Q276 300 262 356H214V324H196Q240 280 232 172Z" fill="#129a5b"/>
+ <g fill="#ffd23f"><path d="M184 122l-32-4 26-22-20-26 46-2M180 188l-34-6 34-28M132 236l-34-14 44-16"/></g>
+ <path id="jaw" d="M250 172H336Q340 204 300 206H262Z" fill="#2fa45c"/>
+ <circle cx="272" cy="112" r="17" fill="#fff"/><circle cx="278" cy="112" r="9" fill="#1b1238"/><circle cx="281" cy="108" r="3" fill="#fff"/><circle cx="336" cy="122" r="4" fill="#0b6b3c"/>
+ <path d="M250 260q26 4 34 22" stroke="#2fa45c" stroke-width="15" fill="none" stroke-linecap="round"/><g fill="#8fe0ae"><circle cx="120" cy="280" r="9"/><circle cx="152" cy="258" r="7"/><circle cx="148" cy="298" r="6"/></g></g>`
+
+function draw(p, fed) {
+  const top = spot(0, p.full)[1], low = spot(p.full - 1, p.full)[1], left = spot(0, p.full)[0], right = spot(4, p.full)[0], pad = p.full === 20 ? 38 : 48
+  const label = `${p.have} ${p.have === 1 ? 'berry' : 'berries'} on a plate for ${p.full}`
+  $('#scene').innerHTML = `<svg viewBox="0 0 800 400" role="img" aria-label="${label}"><circle cx="720" cy="62" r="34" fill="#ffd23f"/><path d="M-900 350Q-400 330 0 356Q200 326 420 350T800 340T1700 346V1400H-900Z" fill="#8fd694"/><path d="M-900 372Q-400 352 0 374Q260 350 520 374T1700 366V1400H-900Z" fill="#5fbf78"/>${DINO}
+   <rect x="${left - pad}" y="${top - pad}" width="${right - left + pad * 2}" height="${low - top + pad * 2}" rx="${pad}" fill="#fff" stroke="#2f7de1" stroke-width="7"/>
+   ${Array.from({ length: p.full }, (_, i) => (i < p.have ? berry(i, p.full) : fed ? berry(i, p.full, i - p.have) : hole(i, p.full))).join('')}
+   <text x="560" y="${Math.max(44, top - pad - 20)}" text-anchor="middle" font-size="${fed ? 38 : 30}" fill="#1b1238">${fed ? `${p.have} + ${p.right} = ${p.full}` : `I want ${p.full}!`}</text></svg>`
+}
+
+function ask() {
+  const p = plate(state.level, last)
+  last = p.have
+  let wrong = '', done = false
+  draw(p)
+  ichu.say(`Dino wants ${p.full} berries. He has ${p.have}. How many more?`)
+  $('#scene').classList.remove('chomp')
+  $('#answers').replaceChildren(...ichu.shuffle(p.choices).map((n) => {
+    const b = document.createElement('button')
+    b.className = 'answer'
+    b.textContent = n
+    b.setAttribute('aria-label', `${n} more`)
+    b.onclick = () => {
+      if (done) return
+      if (n !== p.right) {
+        wrong ||= String(n)
+        ichu.sound('wrong')
+        b.classList.remove('no'); void b.offsetWidth; b.classList.add('no')
+        return
+      }
+      done = true
+      b.classList.add('yes')
+      draw(p, true)
+      ichu.answer({ skill: p.skill, ok: !wrong, question: `${p.have} + ? = ${p.full}`, given: wrong, right: p.right })
+      state = next(state, !wrong)
+      ichu.save(state)
+      const wait = ichu.calm ? 300 : p.right * 90 + 350
+      setTimeout(() => { ichu.star(); $('#scene').classList.add('chomp') }, wait)
+      setTimeout(ask, wait + 1900)
+    }
+    return b
+  }))
+}
+ichu.start(({ saved }) => {
+  if (saved && PLATES[saved.level] && Array.isArray(saved.run)) state = saved
+  ask()
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Flappy Maker",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Choose the rules with blocks, then play your own flying game.",
+  "group": "Create",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#5cc8ff", "#1488dc"],
+  "uses": []
+}

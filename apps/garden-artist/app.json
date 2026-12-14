@@ -1,0 +1,11 @@
+{
+  "name": "Garden Artist",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Use repeat to turn one petal into a whole garden.",
+  "group": "Create",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#5fd08a", "#0f8f58"],
+  "uses": []
+}

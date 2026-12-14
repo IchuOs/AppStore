@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test It</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.screen{max-width:none}.card{padding:0;display:block;position:relative;overflow:hidden}.card>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.tabs{position:absolute;top:14px;left:14px;display:flex;gap:10px;z-index:2}.tabs button{min-height:60px;padding:0 22px;border-radius:99px;background:#ffffffd0;font-weight:600}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.book{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:86px 26px 20px;justify-items:center;text-align:center}.tbl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;width:100%;overflow:auto;align-content:start}.tbl>*{background:#f1edf8;border-radius:22px;padding:10px;font-weight:600;font-size:17px;display:grid;justify-items:center;gap:4px}.tbl p{background:none}.tbl img,.tbl svg{width:70px;height:70px}.tbl b{border-radius:99px;padding:3px 12px;color:#fff;background:var(--c)}
+</style>
+</head>
+<body>
+<main class="screen"><section class="card" id="card"></section><div id="a"></div></main>
+<script>
+const CLIP='<svg viewBox="0 0 100 100"><path d="M70 30V66a20 20 0 0 1-40 0V26a14 14 0 0 1 28 0v38a7 7 0 0 1-14 0V34" fill="none" stroke="#8d95a8" stroke-width="7" stroke-linecap="round"/></svg>',NAIL='<svg viewBox="0 0 100 100"><g transform="rotate(35 50 50)"><rect x="30" y="8" width="40" height="10" rx="4" fill="#8d95a8"/><path d="M44 18H56V80L50 94 44 80Z" fill="#b3bcdc"/><path d="M51 18H56V80L50 94Z" fill="#8d95a8"/></g></svg>',SCREW='<svg viewBox="0 0 100 100"><g transform="rotate(-30 50 50)"><path d="M30 12H70L60 26H40Z" fill="#8d95a8"/><path d="M42 26H58V80L50 94 42 80Z" fill="#b3bcdc"/><path d="M42 36L58 42M42 48L58 54M42 60L58 66M42 72L58 78" stroke="#8d95a8" stroke-width="5"/></g></svg>';
+const p=n=>`<img src="/kit/6/pictures/${n}.svg" alt="">`;
+/* Only things with one clear answer. Spoons, keys and coins can go either way with a magnet, so they are only tested in water. */
+const T={water:{skill:'Sink or float',q:'Will it sink or float?',A:[['float','It floats'],['sink','It sinks']],list:[['a toy duck',p('duckie'),'float'],['a cork',p('cork'),'float'],['a leaf',p('leaf'),'float'],['an apple',p('apple'),'float'],['a dry sponge',p('sponge'),'float'],['a log',p('log'),'float'],['a beach ball',p('ball'),'float'],['a toy boat',p('boat'),'float'],['a rock',p('rock'),'sink'],['a metal spoon',p('spoon'),'sink'],['a coin',p('coin'),'sink'],['a glass marble',p('marble'),'sink'],['a metal key',p('key'),'sink'],['a potato',p('potato'),'sink'],['a paper clip',CLIP,'sink']],
+  why:{'an apple':'Apples float, because there is air inside them.','a log':'It is heavy, but wood floats!','a potato':'It looks a bit like an apple, but a potato sinks.','a paper clip':'It is tiny, but metal sinks.','a toy boat':'Boats hold a lot of air.'}},
+ magnet:{skill:'Magnets',q:'Will the magnet pull it?',A:[['yes','It sticks'],['no','Nothing']],list:[['a steel paper clip',CLIP,'yes'],['an iron nail',NAIL,'yes'],['a steel screw',SCREW,'yes'],['an apple',p('apple'),'no'],['a toy duck',p('duckie'),'no'],['a leaf',p('leaf'),'no'],['a glass marble',p('marble'),'no'],['a wooden log',p('log'),'no'],['a sponge',p('sponge'),'no'],['a book',p('book'),'no']],why:{'an iron nail':'Magnets pull iron.','a steel screw':'Steel has iron in it.','a steel paper clip':'Steel has iron in it.'}}};
+let mode='water',bag=[],home=[],n=0,run=0;
+const inner=s=>s.startsWith('<img')?`<image href="${s.match(/src="([^"]+)/)[1]}" width="150" height="150"/>`:s.replace('<svg ','<svg width="150" height="150" ');
+const scene=it=>mode==='water'?`<svg viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet" style="overflow:visible"><path d="M-900-900H1900V1500H-900Z" fill="#fff6e0"/><path d="M-900 470H1900V1500H-900Z" fill="#e0a860"/><path d="M230 150H670V440Q670 470 640 470H260Q230 470 230 440Z" fill="#dff3ff"/><g id="thing" style="transform:translate(375px,-10px)">${inner(it[1])}</g><path d="M238 250Q290 236 345 250T450 250T555 250T662 250V440Q662 462 640 462H260Q238 462 238 440Z" fill="#4fb4ea" opacity=".62"/><path d="M230 140V440Q230 470 260 470H640Q670 470 670 440V140" fill="none" stroke="#b9d9ea" stroke-width="12" stroke-linecap="round"/><path d="M256 180V400" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".8"/></svg>`
+ :`<svg viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet" style="overflow:visible"><path d="M-900-900H1900V1500H-900Z" fill="#efeaff"/><path d="M-900 430H1900V1500H-900Z" fill="#c9bdf0"/><g id="thing" style="transform:translate(375px,290px)">${inner(it[1])}</g><g id="mag" style="transform:translate(350px,-40px)"><path d="M0 120V70A100 80 0 0 1 200 70V120H140V74A40 30 0 0 0 60 74V120Z" fill="#e0202c"/><path d="M150 12A100 80 0 0 1 200 70V120H140V74Q150 40 130 4Z" fill="#b81637"/><path d="M0 96H60V136H0ZM140 96H200V136H140Z" fill="#cfd6ee"/></g></svg>`;
+const tabs=()=>`<div class="tabs">${[['water','Water'],['magnet','Magnet'],['home','My tests']].map(([m,t])=>`<button data-m="${m}" aria-pressed="${mode===m}">${t}</button>`).join('')}</div>`;
+async function next(){
+ const me=++run;if(mode==='home')return book();if(!bag.length)bag=ichu.shuffle(T[mode].list);const t=T[mode],it=bag.pop(),water=mode==='water';$('#card').innerHTML=tabs()+scene(it);
+ ichu.say(`This is ${it[0]}. ${t.q}`);$('#a').className='answers';let guess;
+ await new Promise(r=>$('#a').replaceChildren(...t.A.map(([v,l])=>{const b=document.createElement('button');b.className='answer';b.textContent=l;b.onclick=()=>{if(guess)return;guess=v;b.style.outline='6px solid var(--ink)';ichu.sound('tap');r()};return b})));if(me!==run)return;
+ const th=$('#thing'),an=(e,f,d)=>ichu.calm?0:e.animate(f.map(transform=>({transform})),{duration:d,easing:'ease-in-out'}).finished.catch(()=>{});
+ if(water){const up=it[2]==='float',end=up?'translate(375px,142px)':'translate(375px,318px)';setTimeout(()=>ichu.sound(200),500);await an(th,['translate(375px,-10px)',...(up?['translate(375px,210px)','translate(375px,118px)','translate(375px,158px)']:['translate(375px,190px)','translate(380px,260px)']),end],2000);th.style.transform=end}
+ else{const mg=$('#mag'),d='translate(350px,60px)';await an(mg,['translate(350px,-40px)',d],900);mg.style.transform=d;if(it[2]==='yes'){await an(th,['translate(375px,290px)','translate(375px,186px)'],160);th.style.transform='translate(375px,186px)';ichu.sound(700)}await wait(400)}
+ if(me!==run)return;const ok=guess===it[2],word=v=>t.A.find(a=>a[0]===v)[1];ichu.answer({skill:t.skill,ok,question:`${it[0]}: ${t.q}`,given:ok?'':word(guess),right:word(it[2]),again:true});
+ ichu.say(`${ok?'You guessed it!':'A surprise!'} ${word(it[2])}. ${t.why[it[0]]||''}`);ichu.star();$$('#a button').forEach(b=>b.classList.toggle('yes',b.textContent===word(it[2])));await wait(3600);if(me!==run)return;if(++n%5===0){mode='home';book(true)}else next();
+}
+const HOME=['apple','potato','leaf','spoon','cork','key','bottle','egg','sponge','ball','cookie','mango'];
+function book(intro){
+ $('#card').innerHTML=tabs()+`<div class="book"><h2>Test real things at home</h2><div class="tbl">${home.map(h=>`<div>${p(h.i)}<b style="--c:${h.r==='float'?'#1c8fd6':'#7a5236'}">${h.r==='float'?'Floats':'Sinks'}</b></div>`).join('')||'<p style="grid-column:1/-1;font-size:20px">Fill a bowl with water. Ask a grown-up to help. Guess first, then try it!</p>'}</div><button class="button" data-add>I tested something</button></div>`;$('#a').className='';$('#a').replaceChildren();if(intro||!home.length)ichu.say('Now test real things. Fill a bowl with water, and ask a grown-up to help.');
+ $('[data-add]').onclick=()=>{$('.book').innerHTML=`<h2>What did you test?</h2><div class="tbl">${HOME.map(h=>`<button data-h="${h}" aria-label="${h}">${p(h)}</button>`).join('')}</div>`;ichu.say('What did you test?');tap($('.tbl'),'button',b=>{const i=b.dataset.h;ichu.say('What happened?');$('.book').innerHTML=`<h2>What happened?</h2><div style="width:160px">${p(i)}</div><span></span>`;$('#a').className='answers';$('#a').replaceChildren(...T.water.A.map(([v,l])=>{const e=document.createElement('button');e.className='answer';e.textContent=l;e.onclick=()=>{home=[{i,r:v},...home.filter(h=>h.i!==i)].slice(0,12);ichu.save({home});ichu.star();book()};return e}))})};
+}
+$('#card').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;bag=[];next()}});
+ichu.start(({saved})=>{home=Array.isArray(saved?.home)?saved.home:[];next()});
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Chess Steps",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Learn one chess piece at a time, then play a small game.",
+  "group": "Play",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#6b7bd8", "#2a2f6e"],
+  "uses": []
+}

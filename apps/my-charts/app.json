@@ -1,0 +1,11 @@
+{
+  "name": "My Charts",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Count something every day and watch your own chart grow.",
+  "group": "Learn",
+  "skills": ["Reading a chart"],
+  "ages": [5, 8],
+  "colors": ["#3fd08a", "#0f9a63"],
+  "uses": []
+}

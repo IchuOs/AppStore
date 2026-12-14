@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Blocks</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<link rel="stylesheet" href="/kit/6/blocks.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<script src="/kit/6/blocks.js"></script>
+<style>
+.stage1{padding:0}.stage1>svg{position:absolute;inset:0;width:100%;height:100%}.hold{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-height:0}.seg .set{background:#1b123826}
+.pick{position:absolute;inset:0;background:#1b1238d9;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,84px);gap:14px;place-content:center;padding:20px;border-radius:34px}.pick button{width:84px;height:84px;border-radius:22px;background:#fff;padding:10px}.pick img,.pick svg{width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<main class="lab"><section class="stage1" id="stage"></section><section class="hold"><div class="seg" id="who"></div><div id="code"></div></section></main>
+<script>
+const I=d=>`<svg viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
+const SAY=['','Hello!','Let’s go!','Oh no!','Help!','Yummy!','Ha ha!','I did it!','Thank you!','Good night!'];
+const DEFS={G:{t:'Walk right',i:ico('right'),c:'#1c5fe0',n:[1,6,2]},H:{t:'Walk left',i:ico('left'),c:'#1c5fe0',n:[1,6,2]},U:{t:'Go up',i:ico('up'),c:'#07879b',n:[1,4,1]},D:{t:'Go down',i:ico('down'),c:'#07879b',n:[1,4,1]},J:{t:'Jump',i:I('<path d="M22 78Q50-20 78 78M62 66l16 12 8-18"/>'),c:'#0f8f58'},S:{t:'Spin',i:ico('again'),c:'#0f8f58'},
+ B:{t:'Grow',i:ico('plus'),c:'#7434db'},M:{t:'Shrink',i:ico('minus'),c:'#7434db'},T:{t:'Say',i:I('<path d="M16 20H84V62H50L34 80V62H16Z"/>'),c:'#d6246a',n:[1,9,1],name:SAY},Z:{t:'Wait',i:I('<circle cx="50" cy="50" r="34"/><path d="M50 28V50L64 60"/>'),c:'#574d78',n:[1,5,1]},R:{t:'Repeat',i:ico('again'),c:'#f08a12',box:true,loop:'times',n:[2,9,2]}};
+const CAST=['cat','dog','frog','lion','panda','duck','fox','robot','fish','monkey','rocket','chick'];
+const hills=(a,b,c,d)=>`<path d="M-900-900H1700V1500H-900Z" fill="${a}"/><path d="M-900 380Q150 300 420 360T1700 330V1500H-900Z" fill="${b}"/><path d="M-900 450Q240 410 480 446T1700 420V1500H-900Z" fill="${c}"/>${d}`;
+const SETS=[hills('#a5e5f5','#9bdc9b','#62c07b','<circle cx="690" cy="70" r="42" fill="#ffd23f"/><g transform="translate(60 250)"><rect x="32" y="80" width="20" height="90" fill="#8a5a3c"/><circle cx="42" cy="56" r="58" fill="#2c9a55"/><path d="M42 114a58 58 0 0 0 24-110q20 60-24 110" fill="#1f7d43"/></g>'),
+ hills('#1c2a6b','#33408f','#222c6b','<g fill="#fff">'+Array.from({length:30},(_,i)=>`<circle cx="${i*97%800}" cy="${i*53%300}" r="${1.5+i%3}"/>`).join('')+'</g><circle cx="660" cy="90" r="46" fill="#fff3c4"/><circle cx="682" cy="78" r="38" fill="#1c2a6b"/>'),
+ hills('#5fd0e6','#2fb3d4','#1c8fb8','<g fill="none" stroke="#fff" stroke-width="5" opacity=".6"><circle cx="120" cy="120" r="14"/><circle cx="150" cy="70" r="9"/><circle cx="640" cy="150" r="16"/></g><path d="M620 460q-10-70 20-110M650 460q20-60 0-100M90 460q-20-60 10-100" stroke="#ff8f5a" stroke-width="16" fill="none" stroke-linecap="round"/>'),
+ hills('#ffd9a0','#f3b562','#e09a3f','<path d="M480 400V150L560 80L640 150V400Z" fill="#b277ff"/><path d="M580 400V96L640 150V400Z" fill="#8a4fd0"/><path d="M560 80V30l40 14-40 14" fill="#f0343c"/><path d="M536 400V330a24 24 0 0 1 48 0V400Z" fill="#4a2c8a"/><rect x="520" y="200" width="24" height="36" rx="12" fill="#ffd23f"/><rect x="580" y="200" width="24" height="36" rx="12" fill="#ffd23f"/>')];
+const START=[{p:'cat',x:130,y:330,prog:[{k:'G',n:2},{k:'T',n:1},{k:'J'}]},{p:'dog',x:620,y:330,prog:[{k:'Z',n:3},{k:'H',n:2},{k:'T',n:2}]},null];
+let story={set:0,cast:START},me=0,blocks,running=false,talk=Promise.resolve();
+const save=()=>ichu.save(story);
+function scene(){$('#stage').innerHTML=`<svg viewBox="0 0 780 520" preserveAspectRatio="xMidYMid meet" style="overflow:visible"><g id="bg">${SETS[story.set]}</g>${story.cast.map((c,i)=>c?`<g id="c${i}" data-i="${i}" style="cursor:grab;touch-action:none"><g class="m"><g class="s" style="transform-origin:0 0"><image href="/kit/6/pictures/${c.p}.svg" x="-80" y="-80" width="160" height="160"/></g><g class="b"></g></g></g>`:'').join('')}</svg>`;story.cast.forEach((c,i)=>{if(!c)return;home(i);const g=$('#c'+i);let ox,oy;drag(g,{start(e){if(running)return false;const[a,b]=inSvg($('#stage svg'),e);ox=c.x-a;oy=c.y-b;choose(i)},move(e){const[a,b]=inSvg($('#stage svg'),e);c.x=Math.min(720,Math.max(60,a+ox));c.y=Math.min(450,Math.max(60,b+oy));home(i)},end(){save()}})})}
+const home=i=>{const c=story.cast[i],m=$(`#c${i}`);m.setAttribute('transform',`translate(${c.x} ${c.y})`);$('.m',m).style.transform='';$('.s',m).style.transform=''};
+function choose(i){if(i===me)return;me=i;blocks.prog=story.cast[i].prog;who()}
+function who(){$('#who').innerHTML=story.cast.map((c,i)=>`<button data-i="${i}" aria-pressed="${i===me}" aria-label="${c?c.p:'Add a character'}">${c?pic(c.p):ico('plus')}</button>`).join('')+`<button class="set" data-set aria-label="Change the place"><svg viewBox="0 0 780 520" preserveAspectRatio="xMidYMid slice" style="border-radius:12px">${SETS[(story.set+1)%SETS.length]}</svg></button>`}
+function pickCast(i){const d=document.createElement('div');d.className='pick';d.innerHTML=CAST.map(p=>`<button data-p="${p}" aria-label="${p}">${pic(p)}</button>`).join('')+(story.cast.filter(Boolean).length>1&&story.cast[i]?`<button data-p="" aria-label="Take away">${ico('bin')}</button>`:'');$('#stage').append(d);ichu.say('Who is in your story?');
+ tap(d,'button',b=>{const p=b.dataset.p;if(p){const c=story.cast[i];if(c)c.p=p;else story.cast[i]={p,x:200+i*180,y:330,prog:[]};me=i}else{story.cast[i]=null;me=story.cast.findIndex(Boolean)}blocks.prog=story.cast[me].prog;scene();who();save()})}
+tap($('#who'),'button',b=>{if(running)return;if('set'in b.dataset){story.set=(story.set+1)%SETS.length;scene();who();save();return}const i=+b.dataset.i;if(!story.cast[i]||i===me)pickCast(i);else choose(i)});
+async function play(){
+ if(running)return;running=true;scene();blocks.stop();let off=false;stopAll=()=>{off=true};
+ await Promise.all(story.cast.map(async(c,i)=>{if(!c)return;const m=$(`#c${i} .m`),s=$(`#c${i} .s`);let x=0,y=0,z=1,n=0;const mv=()=>`translate(${x}px,${y}px)`,an=(el,f,d)=>ichu.calm?wait(120):el.animate(f.map(t=>({transform:t})),{duration:d,easing:'ease-in-out'}).finished.catch(()=>{});
+  const go=async l=>{for(const b of l){if(off||++n>120)return;
+   if('GHUD'.includes(b.k)){const a=mv();x+=(b.k==='G'?1:b.k==='H'?-1:0)*b.n*70;y+=(b.k==='D'?1:b.k==='U'?-1:0)*b.n*60;x=Math.min(730-c.x,Math.max(50-c.x,x));y=Math.min(460-c.y,Math.max(50-c.y,y));m.style.transform=mv();await Promise.all([an(m,[a,mv()],b.n*330),'GH'.includes(b.k)?an(s,Array.from({length:b.n*2+1},(_,i)=>`scale(${z}) rotate(${i%2?7:-7}deg)`),b.n*330):0])}
+   else if(b.k==='J'){ichu.sound(520);await an(s,[`scale(${z})`,`translate(0,-110px) scale(${z})`,`scale(${z})`],560)}
+   else if(b.k==='S'){ichu.sound(440);await an(s,[`scale(${z}) rotate(0)`,`scale(${z}) rotate(360deg)`],600)}
+   else if(b.k==='B'||b.k==='M'){const a=`scale(${z})`;z=b.k==='B'?Math.min(2.2,z*1.3):Math.max(.4,z/1.3);s.style.transform=`scale(${z})`;await an(s,[a,`scale(${z})`],320)}
+   else if(b.k==='Z')await wait(b.n*600);
+   else if(b.k==='T'){const t=SAY[b.n],w=t.length*17+44;$('.b',m).innerHTML=`<g class="pop" style="transform-box:fill-box;transform-origin:50% 100%"><rect x="${-w/2}" y="-160" width="${w}" height="58" rx="26" fill="#fff"/><path d="M-12-104h24L0-84Z" fill="#fff"/><text y="-121" text-anchor="middle" font-family="Lexend,sans-serif" font-weight="700" font-size="28" fill="#1b1238">${t}</text></g>`;const turn=talk;let free;talk=new Promise(r=>{free=r});await turn;ichu.say(t);await wait(1300);free();$('.b',m).innerHTML=''}
+   else if(b.k==='R')for(let j=0;j<b.n;j++)await go(b.in)}};await go(c.prog)}));
+ running=false;if(!off&&story.cast.filter(c=>c?.prog.length).length>1)ichu.star();ichu.say(off?'':'The end!');
+}
+let stopAll=()=>{};ichu.onpause(()=>stopAll());
+ichu.start(({saved})=>{if(Array.isArray(saved?.cast))story=saved;me=story.cast.findIndex(Boolean);scene();who();blocks=Blocks($('#code'),{defs:DEFS,palette:['G','H','U','D','J','S','B','M','T','Z','R'],max:14,program:story.cast[me].prog,onrun:()=>running?stopAll():play(),onchange(p){if(!blocks)return;story.cast[me].prog=p;save()}});ichu.say('Press play to watch the story. Then change what they do!')});
+</script>
+</body>
+</html>

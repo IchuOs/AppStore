@@ -1,0 +1,11 @@
+{
+  "name": "Two Player",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Lay the screen flat and play against each other.",
+  "group": "Play",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#5b8cff", "#1c3fb8"],
+  "uses": []
+}

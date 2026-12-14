@@ -1,0 +1,11 @@
+{
+  "name": "Sound It Out",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Slide letters together to make a word, and find its picture.",
+  "group": "Learn",
+  "skills": ["Short words", "Two letters, one sound", "Blending sounds"],
+  "ages": [5, 8],
+  "colors": ["#5fa8ff", "#1c5fe0"],
+  "uses": []
+}

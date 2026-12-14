@@ -1,0 +1,11 @@
+{
+  "name": "Blocks to Code",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "See your blocks as real Python code and change the numbers.",
+  "group": "Create",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#5b4fa8", "#241653"],
+  "uses": []
+}

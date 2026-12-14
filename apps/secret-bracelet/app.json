@@ -1,0 +1,11 @@
+{
+  "name": "Secret Bracelet",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Turn letters into dark and light beads, and read secret words.",
+  "group": "Learn",
+  "skills": ["Letters as ones and zeros"],
+  "ages": [5, 8],
+  "colors": ["#ff7aa8", "#c2185b"],
+  "uses": []
+}

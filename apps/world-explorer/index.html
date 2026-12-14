@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Explorer</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.lab{height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;padding:0 clamp(14px,2.6vw,36px) 22px}#globe{min-height:0;touch-action:none;cursor:grab;position:relative}#globe svg{width:100%;height:100%}.pin{cursor:pointer}
+.info{background:#fffffff7;border-radius:38px;padding:20px;display:grid;gap:14px;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;text-align:center;box-shadow:0 20px 50px #140c3333;overflow:hidden}.hd{display:flex;gap:16px;align-items:center;justify-content:center}.hd svg{width:108px;border-radius:10px;box-shadow:0 0 0 2px #1b123822}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}.facts button{background:#f1edf8;border-radius:26px;padding:10px;display:grid;justify-items:center;align-content:center;gap:4px;font-weight:600;font-size:18px;min-height:0}.facts button:last-child{grid-column:1/3}.facts img,.facts svg{width:min(100%,17vmin);height:min(17vmin,120px)}.facts b{font-size:30px}
+.stk{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.stk svg{width:44px;height:30px;border-radius:5px;box-shadow:0 0 0 1.500px #1b123833}.stk .no{opacity:.22;filter:grayscale(1)}
+.quiz{place-content:center stretch;grid-template-rows:none;align-content:center}.quiz .answers{grid-auto-flow:row;grid-template-columns:1fr}.quiz .answer{min-height:84px;background:#f1edf8;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:16px;font-size:26px}.quiz .answer svg{width:76px;border-radius:7px;box-shadow:0 0 0 2px #1b123822}.quiz .answer.yes{background:var(--good)}.quiz>.pic{width:min(24vmin,170px);height:min(24vmin,170px);justify-self:center}
+@media(max-aspect-ratio:1/1){.lab{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.1fr)}}
+</style>
+</head>
+<body>
+<main class="lab"><section id="globe"></section><section class="info" id="info"></section></main>
+<script src="world.js"></script>
+<script>
+let lon=-60,lat=20,here=null,seen=[],quizN=0,spin=0,steps;
+const R=190,rad=Math.PI/180,project=(a,b)=>{const l=(a-lon)*rad,p=b*rad,q=lat*rad,c=Math.sin(q)*Math.sin(p)+Math.cos(q)*Math.cos(p)*Math.cos(l);return[Math.cos(p)*Math.sin(l)*R,-(Math.cos(q)*Math.sin(p)-Math.sin(q)*Math.cos(p)*Math.cos(l))*R,c]};
+/* Land is cut at the edge of the globe by moving hidden points out to the rim. */
+const DENSE=LAND.map(poly=>poly.flatMap(([a,b],i)=>{const[c,d]=poly[(i+1)%poly.length],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/5));return Array.from({length:n},(_,k)=>[a+(c-a)*k/n,b+(d-b)*k/n])}));
+const shape=pts=>{const q=pts.map(([a,b])=>project(a,b));if(q.every(p=>p[2]<0))return'';return'M'+q.map(([x,y,c])=>{if(c<0){const m=Math.hypot(x,y)||1;x*=R/m;y*=R/m}return x.toFixed(1)+' '+y.toFixed(1)}).join('L')+'Z'};
+$('#globe').innerHTML='<svg viewBox="-215 -215 430 430" role="img" aria-label="Globe"><defs><radialGradient id="sea" cx=".35" cy=".3" r=".8"><stop stop-color="#8fdcf8"/><stop offset=".7" stop-color="#3fa9e6"/><stop offset="1" stop-color="#1c6fc4"/></radialGradient><radialGradient id="shade" cx=".35" cy=".3" r=".75"><stop offset=".6" stop-color="#0b1b4a" stop-opacity="0"/><stop offset="1" stop-color="#0b1b4a" stop-opacity=".45"/></radialGradient></defs><circle r="204" fill="#fff" opacity=".14"/><circle r="190" fill="url(#sea)"/><g id="land" fill="#5cc27a" stroke="#3a9c5a" stroke-width="1.500" stroke-linejoin="round"></g><circle r="190" fill="url(#shade)" pointer-events="none"/><g id="pins"></g></svg>';
+const land=$('#land');land.innerHTML=DENSE.map((_,i)=>`<path data-l="${i}" ${i===ICE?'fill="#fff" stroke="#d5e6f2"':''}/>`).join('');const lands=$$('path',land);
+$('#pins').innerHTML=PLACES.map((p,i)=>`<g class="pin" data-i="${i}" role="button" aria-label="${p.n}"><circle r="26" cy="-14" fill="#0000"/><path d="M0 0Q-15-16-15-27a15 15 0 0 1 30 0Q15-16 0 0Z" fill="#f0343c" stroke="#fff" stroke-width="3"/><circle cy="-27" r="6" fill="#fff"/></g>`).join('');const pins=$$('.pin');
+function draw(){DENSE.forEach((d,i)=>lands[i].setAttribute('d',shape(d)));PLACES.forEach((p,i)=>{const[x,y,c]=project(...p.at),g=pins[i];g.style.display=c>.12?'':'none';g.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${here===i?1.45:seen.includes(i)?.85:1})`);$('path',g).setAttribute('fill',seen.includes(i)?'#15915c':'#f0343c')})}
+function fly(a,b,then){cancelAnimationFrame(spin);const l0=lon,t0=lat,d=((a-lon+540)%360)-180,s=performance.now(),T=ichu.calm?1:900;const f=t=>{const k=Math.min(1,(t-s)/T),e=k<.5?2*k*k:1-(2-2*k)**2/2;lon=l0+d*e;lat=t0+(b-t0)*e;draw();if(k<1)spin=requestAnimationFrame(f);else then?.()};spin=requestAnimationFrame(f)}
+let v=0;drag($('#globe'),{start(e){cancelAnimationFrame(spin);v=0;this.p=e.target.closest('.pin');this.l=lon;this.t=lat;this.x=e.clientX},move(e,dx,dy){const k=.32;v=(this.l-dx*k)-lon;lon=this.l-dx*k;lat=Math.max(-65,Math.min(65,this.t+dy*k));draw()},end(e,moved){if(!moved){if(this.p)visit(+this.p.dataset.i);return}const go=()=>{v*=.95;lon+=v;draw();if(Math.abs(v)>.05)spin=requestAnimationFrame(go)};if(!ichu.calm)go()}});
+const flag=p=>`<svg viewBox="0 0 90 60" role="img" aria-label="Flag of ${p.n}">${p.flag}</svg>`,stickers=()=>`<div class="stk" aria-label="${seen.length} of ${PLACES.length} countries">${PLACES.map((p,i)=>flag(p).replace('<svg ',`<svg class="${seen.includes(i)?'':'no'}" `)).join('')}</div>`;
+function visit(i){
+ const p=PLACES[i],first=!seen.includes(i);here=i;if(first){seen.push(i);ichu.save({...steps.data,seen})}fly(p.at[0],p.at[1]*.8);
+ $('#info').className='info';$('#info').innerHTML=`<div class="hd">${flag(p)}<h1>${p.n}</h1></div><div class="facts"><button data-s="animal">${p.art||pic(p.animal)}<span>${p.aname}</span></button><button data-s="food">${p.fart||pic(p.food)}<span>${p.fname}</span></button><button data-s="hello"><span>Hello is</span><b>${p.hello}</b></button></div>${stickers()}`;
+ const S={animal:p.asay,food:p.fsay,hello:`Say it like this: ${p.hsay}.`};tap($('.facts'),'button',b=>ichu.say(S[b.dataset.s]));ichu.say(`${p.n}! ${p.asay}`);if(first)setTimeout(()=>ichu.star(),900);
+ clearTimeout(visit.t);if(seen.length>=3&&first&&seen.length%2)visit.t=setTimeout(quiz,11000);else if(seen.length>=3)addQuiz();
+}
+function addQuiz(){const b=document.createElement('button');b.className='button';b.textContent='Ask me!';b.onclick=quiz;$('.stk')?.before(b);$('#info').style.gridTemplateRows='auto minmax(0,1fr) auto auto'}
+async function quiz(){
+ clearTimeout(visit.t);const me=++quizN,i=ichu.pick(seen),p=PLACES[i],kind=ichu.pick(steps.level?['animal','food','hello','flag']:['animal','flag']);
+ const other=q=>q!==i&&!(kind==='hello'&&PLACES[q].hello===p.hello)&&!(kind==='food'&&PLACES[q].fname===p.fname),o=ichu.shuffle([...seen.filter(other),...PLACES.map((_,q)=>q).filter(q=>other(q)&&!seen.includes(q))].slice(0,5)).slice(0,2);
+ const Q={animal:[p.art||pic(p.animal),`Where does the ${p.aname.toLowerCase()} live?`],food:[p.fart||pic(p.food),`Where do people eat ${p.fname.toLowerCase()}?`],hello:['',`Where do people say ${p.hello}?`],flag:[flag(p).replace('<svg ','<svg style="width:190px;justify-self:center;border-radius:12px;box-shadow:0 0 0 2px #1b123822" '),'Whose flag is this?']}[kind];
+ $('#info').style.gridTemplateRows='';$('#info').className='info quiz';$('#info').innerHTML=`${Q[0]}<h2>${Q[1]}</h2><div id="a"></div>`;$('#info>svg:not([style])')?.classList.add('pic');
+ const ok=await ask({row:$('#a'),options:ichu.shuffle([i,...o]).map(q=>({v:q,label:PLACES[q].n,html:(kind==='flag'?'':flag(PLACES[q]))+PLACES[q].n})),right:i,say:kind==='hello'?`Where do people say ${p.hsay}?`:Q[1],skill:'Countries of the world',question:Q[1],again:kind!=='flag'});
+ if(quizN!==me||!$('#info').classList.contains('quiz'))return;steps.done(ok);ichu.save({...steps.data,seen});here=i;fly(p.at[0],p.at[1]*.8);await wait(900);if($('#info').classList.contains('quiz'))visitAgain(i);
+}
+const visitAgain=i=>{const p=PLACES[i];$('#info').className='info';$('#info').innerHTML=`<div class="hd">${flag(p)}<h1>${p.n}</h1></div><div style="display:grid;place-content:center;justify-items:center;gap:16px"><h2>${seen.length<PLACES.length?'Where do you want to go next?':'You have seen them all!'}</h2><div style="display:flex;gap:12px"><button class="button" data-m>One more question</button></div></div>${stickers()}`;$('[data-m]').onclick=quiz;ichu.say('Spin the globe and tap another pin.')};
+ichu.start(({saved})=>{steps=Ladder(saved,2);seen=(saved?.seen||[]).filter(i=>PLACES[i]);draw();$('#info').innerHTML=`<div class="hd"><h1>Where shall we go?</h1></div><div style="display:grid;place-content:center;font-size:24px;gap:10px"><p>Spin the globe with your finger.</p><p>Tap a red pin to land.</p></div>${stickers()}`;ichu.say('Spin the globe with your finger. Then tap a pin to land.');if(!ichu.calm)fly(10,15)});
+</script>
+</body>
+</html>

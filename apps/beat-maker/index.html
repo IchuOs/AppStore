@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beat Maker</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.lab{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px;padding:0 clamp(12px,2.4vw,34px) 22px}.gr{background:#fffffff7;border-radius:36px;padding:clamp(10px,2vmin,20px);display:grid;gap:clamp(5px,1vmin,10px);grid-template-columns:clamp(56px,8vmin,84px) repeat(var(--n),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);min-height:0}.gr>div{border-radius:18px;background:var(--c);display:grid;place-items:center;cursor:pointer}.gr>div svg{width:72%;max-height:80%}.gr button{border-radius:clamp(10px,2vmin,18px);background:#ece7f6;min-height:0}.gr button:nth-child(17n+6),.gr .q{background:#e0d9f0}.gr .on{background:var(--c)!important;box-shadow:inset 0 -5px #00000026}.gr .now{outline:4px solid var(--ink);outline-offset:-2px}
+.bar1{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.bar1 button{min-height:74px;min-width:74px;border-radius:24px;background:#fff;font-weight:700;font-size:19px;padding:0 18px;display:grid;place-items:center}.bar1 svg{width:40px;height:40px}.bar1 .go{background:var(--good);color:#fff;min-width:150px;border-radius:99px;box-shadow:0 0 0 4px #ffffffb0}.bar1 .go.on{background:var(--red)}.bar1 [aria-pressed=true]{outline:5px solid var(--ink)}.bar1 .sl{width:74px;padding:0;background:#ffffffb0}.bar1 .sl.has{background:#ffd23f}
+@media(max-aspect-ratio:1/1){.gr{--n:8!important}}
+</style>
+</head>
+<body>
+<main class="lab"><section class="gr" id="g"></section><section class="bar1" id="b"></section></main>
+<script>
+const S=(d,x='')=>`<svg viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">${d}</g>${x}</svg>`;
+const ROW=[['High bell','#e0a000',S('<path d="M50 14Q74 16 74 50Q74 64 86 72H14Q26 64 26 50Q26 16 50 14ZM42 86h16"/>')],['Middle bell','#f0762a',S('<path d="M50 14Q74 16 74 50Q74 64 86 72H14Q26 64 26 50Q26 16 50 14ZM42 86h16"/>')],['Low bell','#d6246a',S('<path d="M50 14Q74 16 74 50Q74 64 86 72H14Q26 64 26 50Q26 16 50 14ZM42 86h16"/>')],['Shaker','#8a4fd0',S('<ellipse cx="62" cy="34" rx="20" ry="24" transform="rotate(35 62 34)"/><path d="M48 52L22 84"/>')],['Clap','#1c5fe0',S('<path d="M28 86L20 54 34 22M44 86L50 50 36 22M56 86L50 50 64 22M72 86L80 54 66 22M50 4v8M26 8l5 8M74 8l-5 8"/>')],['Drum','#0f8f58',S('<ellipse cx="50" cy="34" rx="36" ry="14"/><path d="M14 34V68Q20 84 50 84T86 68V34M62 22L84 4M38 22L16 4"/>')]];
+const TEMPO=[['Slow',300],['Medium',230],['Fast',170]],SONG=[[[0,0,0,0,1,0,0,0],[0,0,1,0,0,0,1,0],[1,0,0,0,0,0,0,1],[1,0,1,0,1,0,1,0],[0,0,1,0,0,0,1,0],[1,0,0,1,1,0,0,0]]];
+const blank=()=>ROW.map(()=>Array(16).fill(0)),two=p=>p.map(r=>[...r,...r]);
+let songs=[two(SONG[0]),null,null,null],me=0,tempo=1,vol=1,on=0,at=0,ac,heard=0,starred=0;const wide=()=>innerWidth>innerHeight?16:8;
+const song=()=>songs[me]??=blank();
+function draw(){const n=wide();$('#g').style.setProperty('--n',n);$('#g').innerHTML=ROW.map(([name,c,i],r)=>`<div style="--c:${c}" data-h="${r}" role="button" aria-label="${name}">${i}</div>`+Array.from({length:n},(_,k)=>`<button style="--c:${c}" class="${k%8<4?'':'q'}${song()[r][k]?' on':''}" data-r="${r}" data-k="${k}" aria-pressed="${!!song()[r][k]}" aria-label="${name}, beat ${k+1}"></button>`).join('')).join('');bar()}
+function bar(){$('#b').innerHTML=`<button class="go${on?' on':''}" data-a="go" aria-label="${on?'Stop':'Play'}">${on?'<svg viewBox="0 0 100 100"><rect x="26" y="26" width="48" height="48" rx="8" fill="currentColor"/></svg>':ico('play')}</button>${songs.map((s,i)=>`<button class="sl${s?' has':''}" data-a="song" data-i="${i}" aria-pressed="${i===me}" aria-label="Song ${i+1}">${i+1}</button>`).join('')}${TEMPO.map(([t],i)=>`<button data-a="tempo" data-i="${i}" aria-pressed="${i===tempo}">${t}</button>`).join('')}<button data-a="mix" aria-label="Surprise me">${ico('again')}</button><button data-a="clear" aria-label="Empty it">${ico('bin')}</button>`}
+/* Sounds are made here, at the loudness the parent allows. */
+function hit(r){
+ if(!vol)return;ac??=new AudioContext();ac.resume();const t=ac.currentTime,g=ac.createGain();g.connect(ac.destination);const peak=[.3,.3,.32,.16,.34,.8][r]*vol,len=[.9,.9,1,.07,.16,.3][r];g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);
+ if(r===3||r===4){const b=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=b;f.type=r===3?'highpass':'bandpass';f.frequency.value=r===3?6500:1400;s.connect(f).connect(g);s.start(t);s.stop(t+.2)}
+ else for(const m of r===5?[1]:[1,2.76]){const o=ac.createOscillator(),q=ac.createGain();q.gain.value=m>1?.25:1;o.frequency.setValueAtTime(r===5?150:[1047,784,523][r]*m,t);if(r===5)o.frequency.exponentialRampToValueAtTime(46,t+.18);o.connect(q).connect(g);o.start(t);o.stop(t+len)}
+}
+function step(){if(!on)return;const n=wide();$$('.now').forEach(x=>x.classList.remove('now'));at%=n;for(let r=0;r<6;r++){if(song()[r][at])hit(r);$(`[data-r="${r}"][data-k="${at}"]`)?.classList.add('now')}if(++at===n&&++heard===2&&song().flat().filter(Boolean).length>=6&&starred!==key()){starred=key();ichu.star()}on=setTimeout(step,TEMPO[tempo][1])}
+const key=()=>JSON.stringify(song()),stop=()=>{clearTimeout(on);on=0;$$('.now').forEach(x=>x.classList.remove('now'))},save=()=>ichu.save({songs,me,tempo});
+tap($('#g'),'[data-r],[data-h]',b=>{const{r,k,h}=b.dataset;if(h)return hit(+h);const s=song();s[r][k]^=1;b.classList.toggle('on',!!s[r][k]);b.setAttribute('aria-pressed',!!s[r][k]);if(s[r][k]&&!on)hit(+r);save()});
+tap($('#b'),'button',b=>{const{a,i}=b.dataset;if(a==='go'){if(on)stop();else{at=heard=0;on=1;step()}}else if(a==='song'){me=+i;heard=0;draw()}else if(a==='tempo')tempo=+i;else if(a==='mix'){const n=ROW.map((_,r)=>Array.from({length:8},(_,k)=>+(Math.random()<(r===5?(k%4===0?.8:.15):r===4?(k%4===2?.8:.08):r===3?.55:.2))));songs[me]=two(n);draw()}else{songs[me]=blank();draw()}save();bar()});
+ichu.onpause(()=>{stop();bar()});let w=wide();addEventListener('resize',()=>{if(w!==wide()){w=wide();draw()}});
+ichu.start(({saved})=>{vol=ichu.volume??1;if(Array.isArray(saved?.songs)){songs=saved.songs;me=saved.me|0;tempo=saved.tempo??1}draw();ichu.say('Press the green button to hear the song. Then tap squares to change it.')});
+</script>
+</body>
+</html>

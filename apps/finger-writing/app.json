@@ -1,0 +1,11 @@
+{
+  "name": "Finger Writing",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Trace letters and numbers with your finger, starting at the dot.",
+  "group": "Learn",
+  "skills": ["Numbers", "Capital letters", "Small letters"],
+  "ages": [5, 8],
+  "colors": ["#4fdc9b", "#0e9c6c"],
+  "uses": []
+}

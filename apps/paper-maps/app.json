@@ -1,0 +1,11 @@
+{
+  "name": "Paper Maps",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Build a map from paper on the screen and test your arrow cards.",
+  "group": "Create",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#4fdc9b", "#0e9c6c"],
+  "uses": []
+}

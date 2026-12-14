@@ -1,0 +1,11 @@
+{
+  "name": "Story Blocks",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Make animals walk, jump and talk with blocks, and play your own cartoon.",
+  "group": "Create",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#ff7aa8", "#d6246a"],
+  "uses": []
+}

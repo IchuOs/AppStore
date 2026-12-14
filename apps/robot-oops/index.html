@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Oops</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.card{grid-template-columns:auto minmax(0,1fr);place-content:center stretch;align-items:center;gap:clamp(10px,3vw,40px);background:linear-gradient(#ffe6d6,#fff 70%)}#bot{width:clamp(150px,38vmin,320px)}.bub{background:var(--ink);color:#fff;border-radius:34px;padding:clamp(18px,3.6vmin,34px);position:relative;text-align:left;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) auto;align-items:center}.bub::before{content:'';position:absolute;left:-22px;top:46%;border:14px solid transparent;border-right:24px solid var(--ink);border-left:0}.bub h1{font-size:clamp(26px,5.4vmin,48px)}.bub img{width:clamp(80px,17vmin,150px)}.why{grid-column:1/3;font-size:22px;color:#ffe08a;min-height:2.8em}
+.answer{display:flex;align-items:center;justify-content:center;gap:16px}.answer svg{width:clamp(40px,8vmin,66px)}
+@media(max-aspect-ratio:1/1){.card{grid-template-columns:minmax(0,1fr);justify-items:center}.bub::before{left:50%;top:-24px;border:14px solid transparent;border-bottom:24px solid var(--ink);border-top:0}}
+</style>
+</head>
+<body>
+<main class="screen"><section class="card" id="card"></section><div id="a"></div></main>
+<script>
+/* [what the robot says, is it true, why, picture] */
+const ALL=[['Fish live in trees.',0,'Fish live in water. They breathe with gills.','fish'],['The sun is hot.',1,'The sun is a giant ball of hot gas.','sun'],['Frogs can jump.',1,'Frogs have strong back legs.','frog'],['Cats can bark.',0,'Dogs bark. Cats say meow.','cat'],['Ice is frozen water.',1,'Water turns to ice when it is very cold.','cup'],['The moon is made of cheese.',0,'The moon is made of rock.','moon'],['Bees make honey.',1,'Bees make honey from flowers.','bee'],['A snail is faster than a car.',0,'Snails are very, very slow.','snail'],['A hen lays eggs.',1,'Yes, and chicks can hatch from eggs.','hen'],['Trees have roots.',1,'Roots hold the tree and drink water.','tree'],['Pigs can fly.',0,'Pigs have no wings.','pig'],['Cows drink lemonade.',0,'Cows drink water.','cow'],['Pandas eat bamboo.',1,'They eat it almost all day.','panda'],['Rocks float on water.',0,'Almost every rock sinks.','rock'],['A week has seven days.',1,'Monday to Sunday makes seven.','bell'],['A spider has two legs.',0,'A spider has eight legs.','bug'],['Apples grow on trees.',1,'You can pick them in the fall.','apple'],['The stars are tiny lamps.',0,'Stars are huge suns, very far away.','star'],['Five plus two is nine.',0,'Five plus two is seven. Robots make math mistakes too!','robot'],['Lions live under the sea.',0,'Lions live on land, in the grass.','lion'],['Milk comes from cows.',1,'It can come from goats and sheep, too.','cow'],['We see with our ears.',0,'We see with our eyes and hear with our ears.','monkey'],['Leaves can turn red in the fall.',1,'Some turn yellow or orange too.','leaf'],['A rocket can go to space.',1,'Rockets have carried people to the moon.','rocket'],['A triangle has four sides.',0,'A triangle has three sides.','kite'],['Kangaroos carry babies in a pocket.',1,'The pocket is called a pouch.','kangaroo'],['Fire trucks run on soup.',0,'They run on fuel or on batteries.','car'],['Butter is made from milk.',1,'You shake the cream until it turns to butter.','bread'],['Snow is warm.',0,'Snow is frozen. It is cold.','cloud'],['Ducks can swim.',1,'Their feet work like paddles.','duck']];
+/* Things nobody can know from here: the best answer is to go and check. */
+const MAYBE=[['There are three spoons in your kitchen.','I can not see your kitchen! Go and count.','spoon'],['Your friend’s favorite color is green.','I do not know your friend. Ask them!','heart'],['It is raining outside right now.','I can not look outside. You can!','cloud'],['There is a red car on your street.','Only someone who looks can know.','car'],['Your bed has two pillows.','I was never in your room. Go and look!','bed']];
+const ICO={yes:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#15915c"/><path d="M28 52L44 68 74 34" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>',no:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#e0202c"/><path d="M33 33L67 67M67 33L33 67" stroke="#fff" stroke-width="11" stroke-linecap="round"/></svg>',check:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#f2b600"/><circle cx="45" cy="44" r="19" fill="none" stroke="#1b1238" stroke-width="9"/><path d="M59 58L75 75" stroke="#1b1238" stroke-width="11" stroke-linecap="round"/></svg>'};
+const bot=m=>`<svg id="bot" viewBox="0 0 220 240"><path d="M110 40V14" stroke="#9aa6cf" stroke-width="8"/><circle cx="110" cy="14" r="11" fill="#f0343c"/><rect x="24" y="40" width="172" height="130" rx="58" fill="#fff"/><path d="M150 40a58 58 0 0 1 46 58v14a58 58 0 0 1-58 58h-30q70-44 42-130Z" fill="#d5dcf1"/><rect x="44" y="62" width="132" height="84" rx="40" fill="#1b1238"/>${m==='oops'?'<circle cx="86" cy="96" r="13" fill="none" stroke="#5ff0ee" stroke-width="6"/><circle cx="134" cy="96" r="13" fill="none" stroke="#5ff0ee" stroke-width="6"/><circle cx="110" cy="126" r="7" fill="#5ff0ee"/>':'<rect x="78" y="84" width="16" height="26" rx="8" fill="#5ff0ee"/><rect x="126" y="84" width="16" height="26" rx="8" fill="#5ff0ee"/><path d="M92 122q18 14 36 0" stroke="#5ff0ee" stroke-width="7" fill="none" stroke-linecap="round"/>'}<path d="M62 176H158Q176 178 178 200V240H42V200Q44 178 62 176Z" fill="#f0343c"/><path d="M130 176H158Q176 178 178 200V240H126Q144 210 130 176Z" fill="#b81637"/><circle cx="110" cy="210" r="13" fill="#ffd23f"/></svg>`;
+let bag=[],n=0,steps;
+async function next(){
+ if(!bag.length)bag=ichu.shuffle(ALL);const m=++n>6&&n%5===0?ichu.pick(MAYBE):null,[t,yes,why,p]=m?[m[0],2,m[1],m[2]]:bag.pop(),three=n>6;
+ $('#card').innerHTML=`${bot()}<div class="bub pop"><h1>${t}</h1>${pic(p)}<p class="why"></p></div>`;
+ const r=['no','yes','check'][yes],row=$('#a'),done=ask({row,options:[['yes','True'],['no','Oops!'],...(three?[['check','Go and check']]:[])].map(([v,l])=>({v,label:l,html:ICO[v]+l})),right:r,say:`${t} Is that true, or oops?`,skill:'Checking what AI says',question:`The robot said: ${t}`,again:true});
+ $$('button',row).forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v===r){$('.why').textContent=why;if(r!=='yes')$('#bot').outerHTML=bot('oops');setTimeout(()=>ichu.say((r==='no'?'Oops, I got it wrong! ':'')+why),600)}}));
+ await done;await wait(3000);if(n===6)ichu.say('You are good at this! Now there is a new button: go and check.');if(n===6)await wait(3600);ichu.save({n});next();
+}
+ichu.start(({saved})=>{n=Math.min(7,saved?.n|0);next()});
+</script>
+</body>
+</html>

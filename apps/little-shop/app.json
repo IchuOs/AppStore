@@ -1,0 +1,11 @@
+{
+  "name": "Little Shop",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Pay with coins and give change in your own toy shop.",
+  "group": "Learn",
+  "skills": ["Paying with coins", "Choosing fewer coins", "Giving change"],
+  "ages": [5, 8],
+  "colors": ["#ffd23f", "#f08a12"],
+  "uses": []
+}

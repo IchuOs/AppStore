@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Maps</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<link rel="stylesheet" href="/kit/6/blocks.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<script src="/kit/6/blocks.js"></script>
+<script src="/kit/6/grid.js"></script>
+<script src="/kit/6/defs.js"></script>
+<style>
+.side{display:grid;align-content:center;justify-items:center;gap:14px;background:#fffffff7;border-radius:30px;padding:22px;text-align:center;min-height:0;overflow:auto}.side svg{width:min(100%,360px);height:auto}.side p{font-size:20px;max-width:26ch}
+.paint{display:flex;gap:10px;justify-content:center}.paint button{width:78px;height:78px;border-radius:20px;background:#fff;padding:8px}.paint button[aria-pressed=true]{outline:5px solid var(--ink)}.paint svg{width:100%}[hidden]{display:none!important}.two{display:grid;gap:12px;min-height:0;grid-template-rows:minmax(0,1fr) auto}
+</style>
+</head>
+<body>
+<main class="lab"><section class="stage1" id="stage"></section><section id="step" class="two"></section><section id="play" class="two" hidden><div id="code"></div><button class="button" id="back">Change the map</button></section></main>
+<script>
+let lv={w:4,h:4,s:[0,3,1],g:[3,0],x:['1,1','2,2']},board,blocks,tool='rock',step=0;
+const hand=(x,y,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-24" y="-32" width="48" height="64" rx="8" fill="#fff" stroke="#1b1238" stroke-width="4"/><path d="M0 18V-16M-12-4L0-16 12-4" stroke="#1c5fe0" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const STEPS=[
+ ['Get real paper. Draw 4 squares across and 4 squares down.',`<svg viewBox="0 0 300 220"><rect x="50" y="10" width="200" height="200" rx="8" fill="#fffdf6" stroke="#cfc4a4" stroke-width="5"/><path d="M100 10V210M150 10V210M200 10V210M50 60H250M50 110H250M50 160H250" stroke="#7c8aa0" stroke-width="4"/><path d="M236 206l40-60 14 10-40 58-16 6z" fill="#ffb01f" stroke="#1b1238" stroke-width="3"/></svg>`],
+ ['Draw a start in one corner, an apple in another, and some mountains.',`<svg viewBox="0 0 300 220"><rect x="50" y="10" width="200" height="200" rx="8" fill="#fffdf6" stroke="#cfc4a4" stroke-width="5"/><path d="M100 10V210M150 10V210M200 10V210M50 60H250M50 110H250M50 160H250" stroke="#d8d2c0" stroke-width="4"/><g transform="translate(75 185) scale(.5)">${ROBO}</g><g transform="translate(225 35) scale(.5)">${GOALS.apple}</g><g transform="translate(125 85) scale(.5)">${ROCK.paper}</g><g transform="translate(175 135) scale(.5)">${ROCK.paper}</g></svg>`],
+ ['Make arrow cards from paper. Lay them in a row to show the way.',`<svg viewBox="0 0 300 220">${hand(50,110,90)}${hand(110,110,90)}${hand(170,110,0)}${hand(230,110,0)}</svg>`]];
+const TOOLS={rock:`<svg viewBox="-50 -50 100 100">${ROCK.paper}</svg>`,robot:`<svg viewBox="-50 -50 100 100">${ROBO}</svg>`,star:`<svg viewBox="-50 -50 100 100">${GOALS.apple}</svg>`};
+const map=()=>{board=Board($('#stage'),lv,{look:'paper',goal:'apple'})};
+function show(){
+ map();const s=STEPS[step],el=$('#step');el.hidden=false;$('#play').hidden=true;
+ if(s){el.innerHTML=`<div class="side">${s[1]}<p>${s[0]}</p></div><button class="button">Done</button>`;$('button',el).onclick=()=>{ichu.sound('tap');step++;show()};ichu.say(s[0])}
+ else{el.innerHTML=`<div class="side"><h2>Make the same map here</h2><p>Pick a picture, then tap the squares.</p><div class="paint">${Object.entries(TOOLS).map(([k,v])=>`<button data-t="${k}" aria-label="${{rock:'Mountain',robot:'Start',star:'Apple'}[k]}" aria-pressed="${k===tool}">${v}</button>`).join('')}</div></div><button class="button">Test my arrows</button>`;
+  $$('[data-t]',el).forEach(b=>b.onclick=()=>{tool=b.dataset.t;$$('[data-t]',el).forEach(x=>x.setAttribute('aria-pressed',x===b));ichu.sound('tap')});
+  $('.button',el).onclick=()=>{if(!route(lv))return ichu.say('There is no way to the apple on this map. Move a mountain.');el.hidden=true;$('#play').hidden=false;blocks.prog=[];ichu.say('Put in the arrows from your cards, in the same order. Do they work?')};ichu.say('Now make the same map on the screen. Pick a picture, then tap the squares.')}
+}
+tap($('#stage'),'[data-c]',e=>{if(step<3||!$('#play').hidden)return;const c=e.dataset.c,[a,b]=c.split(',').map(Number),s=lv.s[0]===a&&lv.s[1]===b,g=lv.g[0]===a&&lv.g[1]===b;
+ if(tool==='robot'&&!g){lv.s=s?[a,b,(lv.s[2]+1)%4]:[a,b,lv.s[2]];lv.x=lv.x.filter(q=>q!==c)}else if(tool==='star'&&!s){lv.g=[a,b];lv.x=lv.x.filter(q=>q!==c)}else if(tool==='rock'&&!s&&!g)lv.x=lv.x.includes(c)?lv.x.filter(q=>q!==c):[...lv.x,c];else return no($('#stage'));ichu.sound('tap');map();ichu.save({lv})});
+$('#back').onclick=()=>{blocks.stop();show()};
+ichu.start(({saved})=>{if(saved?.lv){lv=saved.lv;step=0}
+ blocks=Blocks($('#code'),{defs:BOT,palette:['U','G','D','H'],max:16,onchange(){if(board&&!blocks?.running)board.reset()},async onrun(){if(!blocks.count)return ichu.say('Add your arrows first.');board.reset();await drive(blocks,board);if(board.home){board.cheer();ichu.star();ichu.say('Your paper program works! Draw a new map and try again.');step=0;await wait(3200);show()}else{ichu.say('Not yet. Check your cards. Which arrow is different?');await wait(700);board.reset()}}});show()});
+</script>
+</body>
+</html>

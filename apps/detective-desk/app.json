@@ -1,0 +1,11 @@
+{
+  "name": "Detective Desk",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Listen to the clues and find out who took the cookie.",
+  "group": "Learn",
+  "skills": ["Working out clues"],
+  "ages": [5, 8],
+  "colors": ["#ff6b5e", "#b81637"],
+  "uses": []
+}

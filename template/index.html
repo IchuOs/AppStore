@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My App</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+</head>
+<body>
+<main class="screen">
+  <section class="card"><h1 id="question"></h1></section>
+  <div class="answers" id="answers"></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s)
+
+function ask() {
+  const right = ichu.int(2, 9), question = `What comes after ${right - 1}?`
+  let wrong = '', done = false
+  $('#question').textContent = question
+  ichu.say(question)
+  $('#answers').replaceChildren(...ichu.shuffle([right, right + 1, right - 2]).map((n) => {
+    const b = document.createElement('button')
+    b.className = 'answer'
+    b.textContent = n
+    b.onclick = () => {
+      if (done) return
+      if (n !== right) {
+        wrong ||= String(n)
+        ichu.sound('wrong')
+        b.classList.remove('no'); void b.offsetWidth; b.classList.add('no')
+        return
+      }
+      done = true
+      b.classList.add('yes')
+      ichu.answer({ skill: 'One skill', ok: !wrong, question, given: wrong, right })
+      ichu.star()
+      setTimeout(ask, 1500)
+    }
+    return b
+  }))
+}
+ichu.start(ask)
+</script>
+</body>
+</html>

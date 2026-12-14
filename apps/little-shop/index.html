@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Shop</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.lab{height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;padding:0 clamp(14px,2.4vw,32px) 22px}.shop{border-radius:38px;min-height:0;position:relative;overflow:hidden;background:#fff3d6;box-shadow:0 20px 50px #140c3333}.shop svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pay{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:12px;min-height:0}.need{background:var(--ink);color:#fff;border-radius:28px;padding:14px 20px;font-weight:600;font-size:clamp(20px,3.6vmin,28px);text-align:center}
+.tray{background:#fffffff5;border-radius:30px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:center;justify-content:center;overflow:auto;position:relative}.sum{width:100%;text-align:center;font-weight:700;font-size:34px}
+.coin{border-radius:50%;width:var(--s);height:var(--s);font-weight:700;font-size:20px;color:#3b3350;background:radial-gradient(circle at 35% 30%,#fff,#c3c9d6 70%);box-shadow:inset 0 0 0 4px #8d95a8,0 5px 10px #0002;display:grid;place-items:center;flex:none}.coin.c{background:radial-gradient(circle at 35% 30%,#ffd9b8,#d98a52 70%);box-shadow:inset 0 0 0 4px #a65f2e,0 5px 10px #0002}
+.purse{display:flex;gap:14px;justify-content:center;align-items:center;background:#ffffffd0;border-radius:30px;padding:12px;min-height:116px}.purse .coin{box-shadow:inset 0 0 0 5px #8d95a8,0 8px 16px #0003}.purse .coin.c{box-shadow:inset 0 0 0 5px #a65f2e,0 8px 16px #0003}
+.row{display:flex;gap:12px}.row .button{flex:1;min-height:70px;font-size:22px}.jar{position:absolute;right:16px;top:16px;background:#fff;border-radius:99px;padding:8px 20px 8px 10px;font-weight:700;font-size:24px;display:flex;align-items:center;gap:8px;min-height:60px;z-index:2;box-shadow:0 4px 14px #0004}.jar img{width:40px}
+.pick{position:absolute;inset:0;background:#1b1238e0;z-index:4;display:grid;place-content:center;gap:18px;color:#fff;text-align:center;padding:20px}.pick div{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}.pick div button{background:#fff;color:var(--ink);border-radius:26px;padding:14px;width:130px;font-weight:700;font-size:22px}.pick div button:disabled{opacity:.5}.pick img{width:84px;height:84px;display:block;margin:auto}
+@media(max-aspect-ratio:1/1){.lab{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.8fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="lab"><section class="shop" id="shop"></section><section class="pay"><div class="need" id="need"></div><div class="tray" id="tray"></div><div class="purse" id="purse"></div><div class="row"><button class="button" id="back" style="background:#fff;color:var(--ink)">Take one back</button><button class="button" id="ok" style="background:var(--good)">Pay</button></div></section></main>
+<script>
+const COINS=[[25,'quarter',92],[10,'dime',70],[5,'nickel',82],[1,'penny',74]],TOYS=['ball','teddy','rocket','kite','robot','car','drum','boat','duckie','marble','book','crown'],WHO=['dog','cat','pig','fox','panda','monkey','lion','frog'];
+const least=n=>COINS.reduce((m,[v])=>{const k=n/v|0;n%=v;return m+k},0),money=n=>n===100?'1 dollar':`${n} cents`;
+let steps,job,paid=[],gold=0,shelf=[],goal='',tries,busy;
+/* Four kinds of work: small sums, bigger sums, the fewest coins, and giving change. */
+function make(l){
+ if(l===0)return{kind:'pay',cost:ichu.int(2,19),skill:'Paying with coins'};
+ if(l===1)return{kind:'pay',cost:ichu.int(21,75),skill:'Paying with coins'};
+ if(l===2)return{kind:'few',cost:ichu.int(11,80),skill:'Choosing fewer coins'};
+ const give=ichu.pick([25,50,50,100]),cost=ichu.int(give===100?30:5,give-1);return{kind:'change',cost,give,skill:'Giving change',need:give-cost};
+}
+const sum=()=>paid.reduce((a,b)=>a+b,0),coin=(v,s,tag='span')=>`<${tag} class="coin${v===1?' c':''}" style="--s:${s}px" ${tag==='button'?`data-v="${v}" aria-label="${COINS.find(c=>c[0]===v)[1]}, ${money(v)}"`:''}>${v}¢</${tag}>`;
+function draw(){
+ const j=job;$('#shop').innerHTML=`<svg viewBox="0 0 640 560" preserveAspectRatio="xMidYMid meet"><path d="M-900-900H1500V1500H-900Z" fill="#fff3d6"/><g fill="#e0a860"><rect x="-900" y="196" width="2400" height="16"/><rect x="-900" y="332" width="2400" height="16"/></g><g fill="#c48a42"><rect x="-900" y="206" width="2400" height="6"/><rect x="-900" y="342" width="2400" height="6"/></g>${shelf.slice(-10).map((t,i)=>`<image href="/kit/6/pictures/${t}.svg" x="${40+i%5*118}" y="${i<5?238:102}" width="92" height="92"/>`).join('')}
+ ${Array.from({length:17},(_,i)=>`<path d="M${-540+i*100}-900V52a50 40 0 0 0 100 0V-900Z" fill="${i%2?'#fff':'#f0343c'}"/>`).join('')}<path d="M-900 430H1500V1500H-900Z" fill="#b9733a"/><path d="M-900 430H1500V452H-900Z" fill="#d9924f"/>
+ <image href="/kit/6/pictures/${j.kind==='change'?j.who:'robot'}.svg" x="60" y="268" width="180" height="180"/><g><image href="/kit/6/pictures/${j.toy}.svg" x="350" y="284" width="160" height="160"/><g transform="translate(470 410) rotate(-8)"><path d="M0 0L26-28H150V36H26Z" fill="#ffd23f"/><circle cx="26" cy="4" r="7" fill="#b9733a"/><text x="90" y="18" text-anchor="middle" font-family="Lexend" font-weight="700" font-size="42" fill="#1b1238">${j.cost}¢</text></g></g></svg><button class="jar" aria-label="My coins: ${gold}">${pic('coin')}${gold}</button>`;
+ $('.jar').onclick=save1;
+ $('#need').textContent=j.kind==='pay'?`Pay ${j.cost}¢`:j.kind==='few'?`Pay ${j.cost}¢ with the fewest coins`:`They gave you ${j.give===100?'$1':j.give+'¢'}. It costs ${j.cost}¢.`;$('#ok').textContent=j.kind==='change'?'Give change':'Pay';$('#purse').innerHTML=COINS.map(([v,,s])=>coin(v,s,'button')).join('');till();
+}
+const till=()=>{$('#tray').innerHTML=`<div class="sum">${job.kind==='few'?`${paid.length} ${paid.length===1?'coin':'coins'}`:`${sum()}¢`}</div>`+paid.map(v=>coin(v,52)).join('')};
+function fresh(){
+ job=make(steps.level);job.toy=ichu.pick(TOYS);job.who=ichu.pick(WHO);paid=[];tries=[];busy=false;draw();
+ ichu.say({pay:`This costs ${money(job.cost)}. Put the coins on the counter.`,few:`This costs ${money(job.cost)}. Use as few coins as you can.`,change:`The ${job.who} gives you ${money(job.give)||''}. It costs ${money(job.cost)}. How much do you give back?`}[job.kind]);
+}
+tap($('#purse'),'button',b=>{if(busy)return;if(paid.length>=24)return no($('#tray'));paid.push(+b.dataset.v);paid.sort((a,b)=>b-a);ichu.sound(400+ +b.dataset.v*8);till()});
+$('#back').onclick=()=>{if(busy)return;paid.pop();ichu.sound('tap');till()};
+$('#ok').onclick=async()=>{
+ if(busy)return;const need=job.need??job.cost,d=sum()-need,few=job.kind==='few'&&!d&&paid.length>least(need);
+ if(d||few){tries.push(few?`${paid.length} coins`:`${sum()}¢`);no($('#tray'));return ichu.say(few?`That is right, but fewer coins can do it. Start with the biggest coin.`:d<0?`Not enough yet. ${tries.length>1?`You need ${money(-d)} more.`:'Count again.'}`:`Too much. ${tries.length>1?`Take ${money(d)} away.`:'Take one back.'}`)}
+ busy=true;ichu.answer({skill:job.skill,ok:!tries.length,question:job.kind==='change'?`Change from ${job.give}¢ for ${job.cost}¢`:`${job.kind==='few'?'Fewest coins for':'Pay'} ${job.cost}¢`,given:tries[0]||'',right:job.kind==='few'?`${least(need)} coins`:`${need}¢`});ichu.star();gold++;steps.done(!tries.length);keep();$('.jar').lastChild.textContent=gold;ichu.say('Thank you! You earned a gold coin.');await wait(2100);fresh();
+};
+const keep=()=>ichu.save({...steps.data,gold,shelf,goal});
+/* Saving: gold coins buy toys for the shelf. Dear ones need waiting. */
+const PRICE=[['ball',3],['teddy',5],['kite',8],['drum',10],['robot',15],['crown',25]];
+function save1(){
+ const d=document.createElement('div');d.className='pick';d.innerHTML=`<h2>${goal?`You are saving for the ${goal}`:'What do you want to save for?'}</h2><div>${PRICE.map(([t,p])=>`<button data-t="${t}" data-p="${p}">${pic(t)}${p} coins</button>`).join('')}</div><button class="button" data-x style="background:#fff;color:var(--ink)">Back to the shop</button>`;$('#shop').append(d);ichu.say(`You have ${gold} gold ${gold===1?'coin':'coins'}. What do you want to save for?`);
+ d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x'in b.dataset)return d.remove();const{t,p}=b.dataset;if(gold>=+p){gold-=+p;shelf=[...shelf,t].slice(-10);if(goal===t)goal='';ichu.star();ichu.say(`You bought the ${t}! It is on your shelf.`);keep();draw()}else{goal=t;keep();ichu.say(`The ${t} costs ${p}. You need ${p-gold} more. Keep working!`);$('h2',d).textContent=`You are saving for the ${t}`}};
+}
+ichu.start(({saved})=>{steps=Ladder(saved,4);if(saved){gold=saved.gold|0;shelf=Array.isArray(saved.shelf)?saved.shelf:[];goal=saved.goal||''}fresh()});
+</script>
+</body>
+</html>

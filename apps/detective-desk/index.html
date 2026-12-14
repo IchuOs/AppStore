@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detective Desk</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.screen{grid-template-rows:auto minmax(0,1fr) auto}.clue{background:var(--ink);color:#fff;border-radius:30px;padding:16px 26px;display:flex;align-items:center;gap:18px;font-size:clamp(22px,4vmin,34px);font-weight:600;min-height:92px}.clue svg{width:54px;flex:none}.clue i{flex:none;font-style:normal;background:#ffd23f;color:var(--ink);border-radius:99px;padding:4px 16px;font-size:20px}
+.sus{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px;min-height:0;grid-auto-rows:minmax(0,1fr)}.sus button{background:#fffffff7;border-radius:30px;position:relative;min-height:0;box-shadow:0 14px 30px #140c3330;padding:6px;overflow:hidden}.sus svg{width:100%;height:100%;display:block}.sus .out{background:#ffffff66}.sus .out>svg:first-child{opacity:.28;filter:grayscale(1)}.sus .x{position:absolute;inset:0;color:var(--red);padding:18%}.sus .found{outline:8px solid var(--yellow)}
+.foot{display:flex;justify-content:center;gap:14px}.foot .button{min-width:220px;min-height:70px;font-size:22px}.foot .button:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<main class="screen"><section class="clue" id="clue"></section><section class="sus" id="sus"></section><section class="foot"><button class="button" id="next">Next clue</button><button class="button" id="sure" style="background:var(--good)">This one did it!</button></section></main>
+<script>
+const WHO=['cat','dog','fox','pig','monkey','panda'],COL={red:'#f0343c',blue:'#1c5fe0',green:'#15915c',yellow:'#ffb01f'},HOLD={ball:'a ball',flower:'a flower',book:'a book',key:'a key'};
+const HATS={'a party hat':'<path d="M0-58L30 6H-30Z" fill="#8a4fd0"/><path d="M0-58L30 6H8Z" fill="#5f2fa0"/><circle cy="-60" r="9" fill="#ffd23f"/>','a crown':'<path d="M-32 6L-36-34-16-16 0-42 16-16 36-34 32 6Z" fill="#ffd23f" stroke="#e0a400" stroke-width="3" stroke-linejoin="round"/>'};
+const THIEF='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#d9974f"/><path d="M92 50a42 42 0 0 1-42 42q28-30 20-78a42 42 0 0 1 22 36Z" fill="#b97534"/><path d="M92 20A26 26 0 0 1 58 8L90 0Z" fill="#1b1238"/><g fill="#5a331a"><circle cx="34" cy="36" r="6"/><circle cx="62" cy="50" r="6"/><circle cx="40" cy="66" r="6"/><circle cx="60" cy="74" r="5"/></g></svg>';
+const draw=s=>`<svg viewBox="0 0 200 230" preserveAspectRatio="xMidYMid meet"><path d="M48 226Q48 160 100 160T152 226Z" fill="#b9c3e4"/><image href="/kit/6/pictures/${s.who}.svg" x="35" y="46" width="130" height="130"/>${s.hat?`<g transform="translate(100 60)">${HATS[s.hat]}</g>`:''}<path d="M56 168Q100 192 144 168L140 190Q100 208 60 190Z" fill="${COL[s.col]}"/><path d="M118 190l18-4 8 40h-24Z" fill="${COL[s.col]}"/><image href="/kit/6/pictures/${s.hold}.svg" x="8" y="160" width="62" height="62"/></svg>`;
+/* A clue is words and a test. The clues together leave exactly one, and each clue rules somebody out. */
+function kinds(t){return[
+ ...['cat','dog','fox','pig','monkey','panda'].filter(w=>w!==t.who).map(w=>[`It was not the ${w}.`,s=>s.who!==w]),
+ [t.hat?`It was someone with ${t.hat}.`:'It was someone with no hat.',s=>s.hat===t.hat],...Object.keys(HATS).filter(h=>h!==t.hat).map(h=>[`They did not wear ${h}.`,s=>s.hat!==h]),
+ [`They had a ${t.col} scarf.`,s=>s.col===t.col],...Object.keys(COL).filter(c=>c!==t.col).map(c=>[`Their scarf was not ${c}.`,s=>s.col!==c]),
+ [`They were holding ${HOLD[t.hold]}.`,s=>s.hold===t.hold],...Object.keys(HOLD).filter(h=>h!==t.hold).map(h=>[`They did not have ${HOLD[h]}.`,s=>s.hold!==h])]}
+function story(level){
+ const count=[3,4,6,6][level],need=[1,2,3,3][level];
+ for(let i=0;i<20000;i++){
+  const who=ichu.shuffle(WHO).slice(0,count),S=who.map(w=>({who:w,hat:ichu.pick([null,...Object.keys(HATS)]),col:ichu.pick(Object.keys(COL).slice(0,level?4:2)),hold:ichu.pick(Object.keys(HOLD).slice(0,level>1?4:2))})),t=ichu.int(0,count-1),all=ichu.shuffle(kinds(S[t]).filter(([w])=>level>2||!/\bnot\b/.test(w)||Math.random()<.4)).slice(0,need);
+  let left=S;const good=all.length===need&&all.every(([,f])=>{const n=left.filter(f);if(n.length===left.length)return false;left=n;return true});
+  if(good&&left.length===1)return{S,t,clues:all};
+ }
+}
+let steps,c,at,out,wrong;
+function fresh(){c=story(steps.level);at=0;out=new Set;wrong='';$('#sus').style.setProperty('--n',c.S.length>4?3:c.S.length);$('#sus').innerHTML=c.S.map((s,i)=>`<button data-i="${i}" aria-label="${s.who}, ${s.hat||'no hat'}, ${s.col} scarf, ${HOLD[s.hold]}">${draw(s)}</button>`).join('');clue(true)}
+function clue(first){const t=c.clues[at][0];$('#clue').innerHTML=`${THIEF}<i>${at+1} of ${c.clues.length}</i><span>${t}</span>`;ichu.say((first?'Who took the cookie? ':'')+t+(first&&steps.level<2?' Tap everyone it can not be.':''));buttons()}
+function buttons(){const left=c.S.length-out.size;$('#next').hidden=at>=c.clues.length-1;$('#sure').disabled=left!==1}
+tap($('#sus'),'button',b=>{if(c.over)return;const i=+b.dataset.i;out.has(i)?out.delete(i):out.add(i);const o=out.has(i);b.classList.toggle('out',o);$('.x',b)?.remove();if(o)b.insertAdjacentHTML('beforeend',`<div class="x">${ICON(IC.x,9)}</div>`);ichu.sound('tap');buttons()});
+$('#next').onclick=()=>{at++;clue()};
+$('#sure').onclick=async()=>{
+ if(c.over)return;const i=c.S.findIndex((_,i)=>!out.has(i)),el=$(`[data-i="${i}"]`);
+ if(i!==c.t){wrong||=c.S[i].who;no(el);const bad=c.clues.find(([,f])=>!f(c.S[i]));ichu.say(`Hmm. Remember the clue: ${bad[0]} Try again.`);out=new Set;$$('#sus button').forEach(b=>{b.classList.remove('out');$('.x',b)?.remove()});at=c.clues.indexOf(bad);$('#clue span').textContent=bad[0];$('#clue i').textContent=`${at+1} of ${c.clues.length}`;return buttons()}
+ c.over=true;el.classList.add('found');ichu.answer({skill:'Working out clues',ok:!wrong,question:c.clues.map(x=>x[0]).join(' '),given:wrong,right:c.S[c.t].who});ichu.star();$('#clue span').textContent=`The ${c.S[c.t].who} took the cookie!`;steps.done(!wrong);ichu.save(steps.data);await wait(2600);fresh();
+};
+ichu.start(({saved})=>{steps=Ladder(saved,4);fresh()});
+</script>
+</body>
+</html>

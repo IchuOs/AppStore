@@ -1,0 +1,11 @@
+{
+  "name": "Robot Oops",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "The robot says silly things. Is it true, or did it get it wrong?",
+  "group": "Learn",
+  "skills": ["Checking what AI says"],
+  "ages": [5, 8],
+  "colors": ["#ff6b5e", "#c81c3c"],
+  "uses": []
+}

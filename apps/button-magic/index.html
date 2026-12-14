@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Button Magic</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<link rel="stylesheet" href="/kit/6/blocks.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<script src="/kit/6/blocks.js"></script>
+<style>
+.stage1{padding:0}.stage1>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.thing{cursor:pointer}.bl .tools .go{display:none}.hold{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-height:0}.bub{position:absolute;background:#fff;border-radius:24px;padding:8px 22px;font-size:26px;font-weight:700;box-shadow:0 8px 20px #0003;translate:-50% -100%}
+</style>
+</head>
+<body>
+<main class="lab"><section class="stage1" id="stage"></section><section class="hold"><div class="seg" id="who"></div><div id="code"></div></section></main>
+<script>
+const I=d=>`<svg viewBox="0 0 100 100"><g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
+const DEFS={J:{t:'Jump',i:I('<path d="M22 78Q50-20 78 78M62 66l16 12 8-18"/>'),c:'#0f8f58'},S:{t:'Spin',i:ico('again'),c:'#1c5fe0'},B:{t:'Grow',i:ico('plus'),c:'#7434db'},M:{t:'Shrink',i:ico('minus'),c:'#7434db'},G:{t:'Go right',i:ico('right'),c:'#07879b'},H:{t:'Go left',i:ico('left'),c:'#07879b'},
+ C:{t:'Change color',i:'<svg viewBox="0 0 100 100"><circle cx="34" cy="36" r="18" fill="#f0343c"/><circle cx="66" cy="36" r="18" fill="#ffd23f"/><circle cx="50" cy="64" r="18" fill="#4f9dff"/></svg>',c:'#34276a'},V:{t:'Hide and come back',i:I('<path d="M10 50Q50 10 90 50Q50 90 10 50Z"/><circle cx="50" cy="50" r="10" fill="#fff"/><path d="M20 84L80 16"/>'),c:'#34276a'},
+ N:{t:'Make a sound',i:ico('sound'),c:'#d6246a'},T:{t:'Say',i:I('<path d="M16 20H84V62H50L34 80V62H16Z"/>'),c:'#d6246a',n:[1,4,1],name:{1:'Hi!',2:'Wow!',3:'Ha ha!',4:'Bye!'}},R:{t:'Repeat',i:ico('again'),c:'#f08a12',box:true,loop:'times',n:[2,9,3]}};
+const THINGS={cat:['Cat',190,400,170],star:['Star',440,150,130],rocket:['Rocket',470,400,150],sky:['Sky',120,90,0]};
+let prog={cat:[{k:'J'}],star:[],rocket:[],sky:[]},me='cat',blocks,st={},busy={},starred=new Set;
+const SKY=[['#9fe3f5','#eafbe6'],['#ffb27a','#ffe9c2'],['#3b2d8f','#8f6bd8'],['#ff9ec4','#ffe1ee']];let sky=0;
+function scene(){$('#stage').innerHTML=`<svg viewBox="0 0 640 560" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="g" x2="0" y2="1"><stop id="g1"/><stop offset="1" id="g2"/></linearGradient></defs><path class="thing" data-w="sky" d="M-900-900H1540V470H-900Z" fill="url(#g)"/><g fill="#fff" opacity=".85" data-w="sky" class="thing"><path id="cl" d="M60 110a30 30 0 0 1 34-34a40 40 0 0 1 74-6a30 30 0 0 1 26 40Z"/></g><path d="M-900 430Q100 380 360 420T1540 400V1500H-900Z" fill="#8fd694"/><path d="M-900 490Q200 460 420 490T1540 470V1500H-900Z" fill="#5fbf78"/>${['star','rocket','cat'].map(w=>{const[n,x,y,s]=THINGS[w];return`<g id="t-${w}" class="thing" data-w="${w}" role="button" aria-label="${n}" style="transform-box:fill-box;transform-origin:50% 60%"><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" fill="#0000"/><image href="/kit/6/pictures/${w}.svg" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/></g>`}).join('')}</svg>`;for(const w in THINGS)st[w]={x:0,s:1,h:0};paint()}
+const paint=()=>{$('#g1').setAttribute('stop-color',SKY[sky][0]);$('#g2').setAttribute('stop-color',SKY[sky][1])};
+async function act(w,b){
+ const e=w==='sky'?$('#cl'):$('#t-'+w),s=st[w],base=()=>`translate(${s.x}px,0) scale(${s.s})`;const an=(f,d=450)=>ichu.calm?wait(200):e.animate(f.map(t=>({transform:t})),{duration:d,easing:'ease-in-out'}).finished.catch(()=>{});
+ if(b.k==='J'){ichu.sound(520);await an([base(),`translate(${s.x}px,-120px) scale(${s.s})`,base()],520)}
+ else if(b.k==='S'){ichu.sound(440);await an([base()+' rotate(0)',base()+' rotate(360deg)'],600)}
+ else if('BMGH'.includes(b.k)){const a=base();if(b.k==='B')s.s=Math.min(2,s.s*1.25);if(b.k==='M')s.s=Math.max(.4,s.s/1.25);if(b.k==='G')s.x=Math.min(260,s.x+70);if(b.k==='H')s.x=Math.max(-260,s.x-70);ichu.sound('tap');e.style.transform=base();await an([a,base()],320)}
+ else if(b.k==='C'){if(w==='sky'){sky=(sky+1)%SKY.length;paint()}else{s.h=(s.h+70)%360;e.style.filter=`hue-rotate(${s.h}deg)`}ichu.sound(620);await wait(350)}
+ else if(b.k==='V'){e.style.opacity=0;ichu.sound(300);await wait(600);e.style.opacity=1;ichu.sound(600);await wait(200)}
+ else if(b.k==='N'){for(const n of{cat:[700,500,620],star:[1047,1319,1568],rocket:[110,140,180,240],sky:[392,523,659]}[w]){ichu.sound(n);await wait(140)}}
+ else if(b.k==='T'){const t=DEFS.T.name[b.n],r=e.getBoundingClientRect(),q=$('#stage').getBoundingClientRect(),d=document.createElement('div');d.className='bub pop';d.textContent=t;d.style.left=Math.min(q.width-70,Math.max(70,r.x-q.x+r.width/2))+'px';d.style.top=Math.max(60,r.y-q.y)+'px';$('#stage').append(d);ichu.say(t);await wait(1000);d.remove()}
+}
+async function play(w){if(busy[w])return;const l=w===me?blocks.prog:prog[w];if(!l.length){ichu.say(`The ${THINGS[w][0]} does nothing yet. Give it some blocks.`);return pickOne(w)}busy[w]=true;let n=0;const go=async l=>{for(const b of l){if(++n>60)return;if(b.k==='R')for(let i=0;i<b.n;i++)await go(b.in);else await act(w,b)}};await go(l);busy[w]=false;if(n>=3&&!starred.has(w)){starred.add(w);ichu.star()}}
+function pickOne(w){prog[me]=blocks.prog;me=w;blocks.prog=prog[w];who()}
+const who=()=>{$('#who').innerHTML=Object.entries(THINGS).map(([w,[n]])=>`<button data-w="${w}" aria-pressed="${w===me}" aria-label="When I tap the ${n}">${w==='sky'?pic('cloud'):pic(w)}</button>`).join('')};
+tap($('#who'),'button',b=>{pickOne(b.dataset.w);ichu.say(`When I tap the ${THINGS[me][0]}, what happens?`)});
+$('#stage').addEventListener('click',e=>{const t=e.target.closest('[data-w]');if(t)play(t.dataset.w)});
+ichu.start(({saved})=>{if(saved?.prog)prog={...prog,...saved.prog};scene();who();blocks=Blocks($('#code'),{defs:DEFS,palette:['J','S','B','M','H','G','C','V','N','T','R'],max:12,program:prog.cat,onchange(p){if(!blocks)return;prog[me]=p;ichu.save({prog})}});ichu.say('Tap the cat in the picture. It jumps! Now add more blocks.')});
+</script>
+</body>
+</html>

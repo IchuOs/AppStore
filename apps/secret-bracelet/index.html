@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Bracelet</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.card{align-content:center;gap:14px;overflow:hidden}.row{display:flex;align-items:center;gap:10px}.row b{width:52px;font-size:40px}.bead{width:clamp(34px,6.4vmin,52px);aspect-ratio:1;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:inset -5px -6px 0 #1b12381a}.bead.on{background:var(--ink);box-shadow:inset 5px 6px 0 #ffffff30}
+.keys{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}.keys button{height:clamp(60px,9vmin,74px);border-radius:18px;background:#fff;font-weight:700;font-size:26px;box-shadow:0 8px 18px #140c3326}.keys .alt{background:var(--ink);color:#fff;padding:14px}.keys .alt svg{height:100%;display:block;margin:auto}.keys .wide{grid-column:span 4;font-size:19px}
+.chart{display:grid;grid-template-columns:repeat(3,auto);gap:6px 30px}.chart .bead{width:22px;border-width:3px;box-shadow:none}.chart .row{gap:4px}.chart b{font-size:24px;width:30px}
+@media(max-aspect-ratio:1/1){.keys{grid-template-columns:repeat(7,minmax(0,1fr))}.chart{gap:6px 16px}.chart .bead{width:17px}.keys .wide{grid-column:span 7}}
+</style>
+</head>
+<body>
+<main class="screen"><section class="card" id="card"></section><div id="low"></div></main>
+<script>
+const AZ=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],bits=c=>[...c.charCodeAt(0).toString(2).padStart(8,'0')],row=(c,show=true)=>`<div class="row" role="img" aria-label="${bits(c).join(' ')}"><b>${show?c:''}</b>${bits(c).map(x=>`<i class="bead${x==='1'?' on':''}"></i>`).join('')}</div>`;
+let word='',steps,n=0;
+const WORDS=['CAT','DOG','SUN','HUG','FUN','MOM','DAD','BEE'];
+function make(){
+ const put=()=>{$('#card').innerHTML=word?[...word].map(c=>row(c)).join(''):`<h1>Type the first letters of your name</h1><p style="font-size:20px">Dark is one. Light is zero. That is how computers keep letters.</p>`};put();
+ $('#low').innerHTML=`<div class="keys">${AZ.map(c=>`<button data-c="${c}">${c}</button>`).join('')}<button class="alt" data-x aria-label="Take a letter away">${ico('back')}</button><button class="alt wide" data-go>Read a secret</button></div>`;
+ ichu.say(word?'Make it with real beads, or color circles on paper.':'Type the first letters of your name. I will turn them into beads.');
+ $('#low').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){if(word.length>=5)return no($('#card'));word+=b.dataset.c;ichu.sound('tap');if(word.length===2)ichu.say('Now make it with real beads, or color circles on paper.');ichu.save({...steps.data,word})}else if('x'in b.dataset)word=word.slice(0,-1);else return quiz();put()};
+}
+async function quiz(){
+ $('#low').onclick=null;const s=steps.level,c=ichu.pick(AZ),i=AZ.indexOf(c),near=s?AZ.filter((x,j)=>x!==c&&Math.abs(i-j)<(s>1?4:9)):AZ.filter(x=>x!==c),w=s>1&&n%2?ichu.pick(WORDS):'';
+ const opts=w?ichu.shuffle([w,...ichu.shuffle(WORDS.filter(x=>x!==w)).slice(0,2)]):ichu.shuffle([c,...ichu.shuffle(near).slice(0,2)]),right=w||c,keys=w?[...new Set(opts.join(''))].sort():opts.slice().sort();
+ $('#card').innerHTML=`${[...right].map(x=>row(x,false)).join('')}<div class="chart">${keys.map(x=>row(x)).join('')}</div>`;
+ $('#low').innerHTML='<div id="a"></div>';
+ const ok=await ask({row:$('#a'),options:[...opts.map(v=>({v}))],right,say:w?'What word is this? Look at the small chart.':'Which letter is this? Find the same beads in the small chart.',skill:'Letters as ones and zeros',question:`Beads ${[...right].map(x=>bits(x).join('')).join(' ')}`});
+ steps.done(ok);ichu.save({...steps.data,word});if(++n%4===0)make();else quiz();
+}
+ichu.start(({saved})=>{steps=Ladder(saved,3);word=typeof saved?.word==='string'?saved.word.slice(0,5):'';make()});
+</script>
+</body>
+</html>

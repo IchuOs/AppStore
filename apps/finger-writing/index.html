@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finger Writing</title>
+<link rel="stylesheet" href="/kit/6/kit.css">
+<script src="/kit/6/ichu.js"></script>
+<script src="/kit/6/play.js"></script>
+<style>
+.lab{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;padding:0 clamp(14px,2.6vw,36px) 22px}.pad{background:#fffffff7;border-radius:38px;min-height:0;box-shadow:0 20px 50px #140c3333;touch-action:none;display:grid}.pad svg{width:100%;height:100%;touch-action:none}
+.sd{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;min-height:0}.sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sets button,.all button{background:#ffffffc9;border-radius:20px;min-height:66px;font-weight:700;font-size:24px}.sets [aria-pressed=true],.all [aria-pressed=true]{background:#fff;outline:5px solid var(--ink);outline-offset:-2px}
+.all{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:auto;align-content:start;padding:4px;scrollbar-width:thin}.all .ok{background:var(--good);color:#fff}
+@media(max-aspect-ratio:1/1){.lab{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 330px}.all{grid-template-columns:repeat(7,1fr)}}
+</style>
+</head>
+<body>
+<main class="lab"><section class="pad" id="pad"></section><section class="sd"><div class="sets" id="sets"></div><div class="all" id="all"></div><button class="button" id="clean">Start over</button></section></main>
+<script src="strokes.js"></script>
+<script>
+const SETS=[['123','Numbers',[...'0123456789']],['ABC','Capital letters',[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']],['abc','Small letters',[...'abcdefghijklmnopqrstuvwxyz']]];
+let set=0,ch='1',done={},paths,at,pos,off,slips,svg,busy=false;
+const NS='http://www.w3.org/2000/svg';
+function show(say=true){
+ const s=STROKES[ch];at=0;pos=0;slips=0;busy=false;
+ $('#pad').innerHTML=`<svg viewBox="-70 -6 240 156" role="img" aria-label="Trace ${ch}"><path d="M-60 10H160" stroke="#d9e4fb" stroke-width="1.500"/><path d="M-60 ${set===2?48:60}H160" stroke="#d9e4fb" stroke-width="1.500" stroke-dasharray="5 5"/><path d="M-60 110H160" stroke="#f3a9b4" stroke-width="1.500"/>
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">${s.map(d=>`<path d="${d}" stroke="#e3ddf1" stroke-width="18"/>`).join('')}${s.map(d=>`<path d="${d}" stroke="#fff" stroke-width="1.800" stroke-dasharray="0.1 6"/>`).join('')}${s.map((d,i)=>`<path class="ink" data-i="${i}" d="${d}" stroke="#15915c" stroke-width="14"/>`).join('')}</g><g id="next"></g><g id="dot"><circle r="10" fill="#f5821f" stroke="#fff" stroke-width="2.500"/></g></svg>`;
+ svg=$('#pad svg');paths=$$('.ink',svg).map(p=>{const len=Math.max(.1,p.getTotalLength()),n=Math.max(1,Math.ceil(len/3));p.style.strokeDasharray=`0 ${len+20}`;p.style.opacity=0;return{p,len,pts:Array.from({length:n+1},(_,i)=>p.getPointAtLength(len*i/n))}});
+ mark();lists();if(say)ichu.say(`${set===1?'Capital ':set===2?'Small ':'Number '}${ch}. Start at the orange dot.`);
+}
+function mark(){const s=paths[at],q=s.pts[pos];$('#dot').setAttribute('transform',`translate(${q.x} ${q.y})`);const a=s.pts[Math.min(s.pts.length-1,pos+3)],b=s.pts[Math.min(s.pts.length-1,pos+6)];$('#next').innerHTML=b!==a?`<g transform="translate(${b.x} ${b.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})"><path d="M-3-5L4 0-3 5" fill="none" stroke="#f5821f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`:''}
+const ink=()=>{const s=paths[at];s.p.style.opacity=1;s.p.style.strokeDasharray=`${Math.max(.1,s.len*pos/(s.pts.length-1))} ${s.len+20}`};
+function follow(x,y){
+ const s=paths[at];let best=-1;for(let i=pos;i<=Math.min(s.pts.length-1,pos+7);i++)if(Math.hypot(s.pts[i].x-x,s.pts[i].y-y)<13)best=i;
+ if(best>=0){off=0;if(best>pos){pos=best;ink();mark()}if(pos>=s.pts.length-1)strokeDone()}
+ else if(Math.hypot(s.pts[pos].x-x,s.pts[pos].y-y)>26&&!off){off=1;slips++;ichu.sound(180)}
+}
+function strokeDone(){
+ const s=paths[at];s.p.style.strokeDasharray='none';s.p.style.opacity=1;ichu.sound(500+at*120);if(at<paths.length-1){at++;pos=0;return mark()}
+ busy=true;$('#dot').style.display='none';$('#next').innerHTML='';const ok=slips<=1;done[ch]=(done[ch]||0)+1;ichu.save({done,set,ch});ichu.answer({skill:SETS[set][1],ok,question:`Writing ${ch}`,given:ok?'':'Went off the line',right:ch});ichu.star();lists();
+ setTimeout(()=>{const l=SETS[set][2];ch=done[ch]<2?ch:l[(l.indexOf(ch)+1)%l.length];show()},1700);
+}
+let down=false;
+$('#pad').addEventListener('pointerdown',e=>{if(busy)return;down=true;off=0;try{$('#pad').setPointerCapture(e.pointerId)}catch{}const[x,y]=inSvg(svg,e),q=paths[at].pts[pos];if(Math.hypot(q.x-x,q.y-y)>24){ichu.say('Start at the orange dot.');down=false}else follow(x,y)});
+$('#pad').addEventListener('pointermove',e=>{if(down&&!busy)for(const c of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){if(busy)break;follow(...inSvg(svg,c))}});
+for(const n of['pointerup','pointercancel'])$('#pad').addEventListener(n,()=>{down=false});
+function lists(){$('#sets').innerHTML=SETS.map(([t,n],i)=>`<button data-i="${i}" aria-pressed="${i===set}" aria-label="${n}">${t}</button>`).join('');const y=$('#all').scrollTop;$('#all').innerHTML=SETS[set][2].map(c=>`<button data-c="${c}" aria-pressed="${c===ch}" class="${done[c]>1?'ok':''}">${c}</button>`).join('');$('#all').scrollTop=y}
+tap($('#sets'),'button',b=>{set=+b.dataset.i;ch=SETS[set][2].find(c=>!(done[c]>1))||SETS[set][2][0];show()});tap($('#all'),'button',b=>{ch=b.dataset.c;show()});$('#clean').onclick=()=>show();
+ichu.start(({saved})=>{if(saved?.done&&STROKES[saved.ch]){done=saved.done;set=saved.set|0;ch=saved.ch}show()});
+</script>
+</body>
+</html>

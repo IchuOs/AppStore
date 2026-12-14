@@ -1,0 +1,11 @@
+{
+  "name": "Safe Street",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Go, ask or stop? Practice staying safe online.",
+  "group": "Learn",
+  "skills": ["Staying safe online"],
+  "ages": [5, 8],
+  "colors": ["#6b5bd0", "#2c1f66"],
+  "uses": []
+}

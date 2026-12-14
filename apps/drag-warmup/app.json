@@ -1,0 +1,11 @@
+{
+  "name": "Drag Warm-Up",
+  "version": "6.0.0",
+  "needs": "6.0",
+  "about": "Feed animals, build faces and finish puzzles by dragging.",
+  "group": "Play",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#ff8f5a", "#e0432a"],
+  "uses": []
+}
