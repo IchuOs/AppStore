@@ -4,11 +4,12 @@
 //   node tools/store.mjs new <id> "<Name>"                  start a new app from template/
 //   node tools/store.mjs bump <id> fix|feature|big "<why>"  the next version, with a line in CHANGES.md
 //   node tools/store.mjs publish                            put every new version in store/, and seal the list
+//   node tools/store.mjs system <file> <version> <build> "<news>"   a new IchuOs for laptops, made with system/send.mjs pack
 //
 // A published version never changes. The list is sealed with a key that is kept outside this folder (~/.ichuos/store.key);
 // IchuOs knows the other half, tools/store.pub, and refuses anything that was not sealed with it.
 import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { gzipSync, gunzipSync } from 'node:zlib'
@@ -94,10 +95,36 @@ function check() {
     const f = at('store', v.file), b = existsSync(f) ? readFileSync(f) : null
     if (!b || b.length !== v.size || sha(b) !== v.sha256 || sha(gunzipSync(b)) !== v.content) { wrong++; console.log(`PROBLEM  ${v.file} is missing or was changed after it was published`) }
   }
+  const s = was.ichuos, b = s && existsSync(at('store', s.file)) ? readFileSync(at('store', s.file)) : null
+  if (s && (!b || b.length !== s.size || sha(b) !== s.sha256)) { wrong++; console.log(`PROBLEM  ${s.file} is missing or was changed after it was published`) }
   return { good, wrong, was }
 }
 
 const tile = (a, icon) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="tile" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="${a.colors[0]}"/><stop offset="1" stop-color="${a.colors[1]}"/></linearGradient></defs><rect width="100" height="100" rx="25" fill="url(#tile)"/><svg x="15" y="15" width="70" height="70"${/viewBox="[^"]+"/.exec(icon) ? ` ${/viewBox="[^"]+"/.exec(icon)[0]}` : ''} overflow="visible">${icon.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg></svg>\n`
+
+/** The other half of this store's key must be on this computer. */
+function myKey() {
+  if (!existsSync(keyFile)) stop(`The key that seals the store is not on this computer: ${keyFile}`)
+  const key = createPrivateKey(readFileSync(keyFile))
+  if (createPublicKey(key).export({ format: 'der', type: 'spki' }).subarray(12).toString('hex') !== readFileSync(at('tools/store.pub'), 'utf8').trim()) stop(`${keyFile} is not the key of this store.`)
+  return key
+}
+function seal(key, list) {
+  const data = JSON.stringify(list)
+  writeFileSync(at('store/catalog.json'), `${JSON.stringify({ seal: sign(null, Buffer.from(data), key).toString('hex'), data })}\n`)
+}
+
+/** Only the newest IchuOs is kept: a laptop always goes to the newest one. */
+function system(file, version, build, news) {
+  if (!file || !existsSync(file) || !VERSION.test(version ?? '') || !/^\d{1,5}$/.test(build ?? '') || !news || news.length > 300 || !PLAIN.test(news)) stop('For example: system ichuos.ichu 6.2.0 9 "Controls and About"')
+  const key = myKey(), was = list(pubKey()), raw = readFileSync(file)
+  if (was.ichuos && +build <= was.ichuos.build) stop(`Build ${was.ichuos.build} is already published, so this one needs a higher number.`)
+  gunzipSync(raw)
+  rmSync(at('store/system'), { recursive: true, force: true }); mkdirSync(at('store/system'), { recursive: true })
+  writeFileSync(at(`store/system/ichuos-${build}.ichu`), raw)
+  seal(key, { ...was, serial: was.serial + 1, date: new Date().toISOString().slice(0, 10), ichuos: { version, build: +build, file: `system/ichuos-${build}.ichu`, size: raw.length, sha256: sha(raw), new: news } })
+  console.log(`published  IchuOs ${version}, build ${build}`)
+}
 
 function showcase(apps) {
   const f = at('README.md'), text = readFileSync(f, 'utf8'), [a, b] = ['<!-- apps -->', '<!-- /apps -->']
@@ -118,8 +145,7 @@ function publish() {
     writeFileSync(at('tools/store.pub'), `${publicKey.export({ format: 'der', type: 'spki' }).subarray(12).toString('hex')}\n`)
     console.log(`Made the key that seals the store: ${keyFile}\nKeep a copy of it somewhere safe. Never put it in this folder.`)
   }
-  const key = createPrivateKey(readFileSync(keyFile)), mine = createPublicKey(key).export({ format: 'der', type: 'spki' }).subarray(12).toString('hex')
-  if (mine !== readFileSync(at('tools/store.pub'), 'utf8').trim()) stop(`${keyFile} is not the key of this store.`)
+  const key = myKey()
   const { good, wrong, was } = check()
   if (wrong) stop('Nothing was published.')
   const fresh = good.filter((a) => a.state === 'new'), date = new Date().toISOString().slice(0, 10)
@@ -133,8 +159,8 @@ function publish() {
     apps.set(a.id, { id: a.id, name: c.name, about: c.about, group: c.group, skills: c.skills, ages: c.ages, colors: c.colors, icon, new: a.note, date, versions: [{ version: c.version, needs: c.needs, uses: c.uses, file, size: pack.length, sha256: sha(pack), content: sha(a.raw) }, ...(apps.get(a.id)?.versions ?? [])] })
     console.log(`published  ${c.name} ${c.version}`)
   }
-  const all = [...apps.values()].sort((a, b) => (a.id < b.id ? -1 : 1)), data = JSON.stringify({ format: 1, serial: was.serial + 1, date, apps: all })
-  writeFileSync(at('store/catalog.json'), `${JSON.stringify({ seal: sign(null, Buffer.from(data), key).toString('hex'), data })}\n`)
+  const all = [...apps.values()].sort((a, b) => (a.id < b.id ? -1 : 1)), list2 = { ...was, format: 1, serial: was.serial + 1, date, apps: all }
+  seal(key, list2)
   showcase(all)
   console.log('\nNow send it to GitHub: git add -A, git commit, git push')
 }
@@ -166,6 +192,7 @@ if (what === 'check') {
   for (const a of good) console.log(`${a.state.padEnd(9)}  ${a.id} ${a.card.version}`)
   process.exit(wrong ? 1 : 0)
 } else if (what === 'publish') publish()
+else if (what === 'system') system(...rest)
 else if (what === 'bump') bump(...rest)
 else if (what === 'new') create(...rest)
-else console.log(readFileSync(import.meta.filename, 'utf8').split('\n').slice(0, 9).join('\n').replaceAll(/^\/\/ ?/gm, ''))
+else console.log(readFileSync(import.meta.filename, 'utf8').split('\n').slice(0, 10).join('\n').replaceAll(/^\/\/ ?/gm, ''))
