@@ -3,7 +3,7 @@
 //   node tools/store.mjs check                              are all apps in order?
 //   node tools/store.mjs new <id> "<Name>"                  start a new app from template/
 //   node tools/store.mjs bump <id> fix|feature|big "<why>"  the next version, with a line in CHANGES.md
-//   node tools/store.mjs publish                            put every new version in store/, and seal the list
+//   node tools/store.mjs publish                            put every new version and page in store/, and seal the list
 //   node tools/store.mjs system <file> <version> <build> "<news>"   a new IchuOs for laptops, made with system/send.mjs pack
 //
 // A published version never changes. The list is sealed with a key that is kept outside this folder (~/.ichuos/store.key);
@@ -47,8 +47,9 @@ function read(id) {
   text('name', c.name, 16); text('about', c.about, 90)
   if (!VERSION.test(c.version ?? '')) bad('"version" in app.json must look like 6.0.0')
   if (!/^\d{1,4}\.\d{1,4}$/.test(c.needs ?? '')) bad('"needs" in app.json must be an IchuOs version such as 6.0')
-  if (!['Learn', 'Play', 'Create'].includes(c.group)) bad('"group" in app.json must be Learn, Play or Create')
-  if (!Array.isArray(c.skills) || c.skills.length > 8 || (c.group === 'Learn' && !c.skills.length)) bad('"skills" in app.json must be a list of 1 to 8 for a Learn app, and at most 8 for others')
+  if (!['Learn', 'Programming', 'Play', 'Create'].includes(c.group)) bad('"group" in app.json must be Learn, Programming, Play or Create')
+  if (c.group === 'Programming' && newer(`${c.needs}.0`, '6.3.0') < 0) bad('the group Programming came with IchuOs 6.3, so "needs" must be at least 6.3')
+  if (!Array.isArray(c.skills) || c.skills.length > 8 || (['Learn', 'Programming'].includes(c.group) && !c.skills.length)) bad('"skills" in app.json must be a list of 1 to 8 for a Learn app, and at most 8 for others')
   c.skills.forEach((s) => text('skills', s, 40))
   if (!Array.isArray(c.ages) || c.ages.length !== 2 || !c.ages.every(Number.isInteger) || c.ages[0] > c.ages[1]) bad('"ages" in app.json must be two numbers such as [5, 8]')
   if (!Array.isArray(c.colors) || c.colors.length !== 2 || !c.colors.every((x) => /^#[0-9a-f]{6}$/.test(x))) bad('"colors" in app.json must be two colors such as "#3fd08a"')
@@ -66,6 +67,19 @@ function read(id) {
   if (!note) bad(`CHANGES.md says nothing about ${c.version}`)
   text('what is new', note, 300)
   return { id, card: c, note, files, raw: JSON.stringify({ files: Object.fromEntries(files.map(([n, f]) => [n, readFileSync(f).toString('base64')])) }) }
+}
+
+/** The page of an app in the AppStore: more words from pages/words.json, and up to four pictures, pages/<id>-1.webp and so on, 1024 by 576. */
+function page(id) {
+  const bad = (t) => { throw new Error(t) }, f = at('pages/words.json')
+  const more = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8'))[id] ?? '' : '', shots = []
+  if (more && (typeof more !== 'string' || more.length > 400 || !PLAIN.test(more))) bad('its words in pages/words.json must be plain text of at most 400 letters')
+  for (let n = 1; n < 5 && existsSync(at('pages', `${id}-${n}.webp`)); n++) {
+    const raw = readFileSync(at('pages', `${id}-${n}.webp`))
+    if (raw.length > 300_000 || raw.toString('latin1', 0, 4) !== 'RIFF' || raw.toString('latin1', 8, 12) !== 'WEBP') bad(`pages/${id}-${n}.webp must be a WebP picture of at most 300 KB`)
+    shots.push({ file: `pictures/${id}-${sha(raw).slice(0, 10)}.webp`, size: raw.length, sha256: sha(raw), raw })
+  }
+  return { more, shots }
 }
 
 /** The sealed list, or an empty one before the first publish. */
@@ -87,7 +101,7 @@ function check() {
         if (newer(a.card.version, last.version) < 0) throw new Error(`version ${a.card.version} is older than the published ${last.version}`)
         if (same && same.content !== sha(a.raw)) throw new Error(`it changed, but ${a.card.version} is already published. Run: node tools/store.mjs bump ${id} fix "what changed"`)
       }
-      good.push({ ...a, state: a.card.draft ? 'draft' : same ? 'published' : 'new' })
+      good.push({ ...a, page: page(id), state: a.card.draft ? 'draft' : same ? 'published' : 'new' })
     } catch (e) { wrong++; console.log(`PROBLEM  ${id}: ${e.message}`) }
   }
   // What is already in the store must be exactly what was sealed.
@@ -95,6 +109,7 @@ function check() {
     const f = at('store', v.file), b = existsSync(f) ? readFileSync(f) : null
     if (!b || b.length !== v.size || sha(b) !== v.sha256 || sha(gunzipSync(b)) !== v.content) { wrong++; console.log(`PROBLEM  ${v.file} is missing or was changed after it was published`) }
   }
+  for (const a of was.apps) for (const p of a.shots ?? []) if (!existsSync(at('store', p.file)) || sha(readFileSync(at('store', p.file))) !== p.sha256) { wrong++; console.log(`PROBLEM  ${p.file} is missing or was changed after it was published`) }
   const s = was.ichuos, b = s && existsSync(at('store', s.file)) ? readFileSync(at('store', s.file)) : null
   if (s && (!b || b.length !== s.size || sha(b) !== s.sha256)) { wrong++; console.log(`PROBLEM  ${s.file} is missing or was changed after it was published`) }
   return { good, wrong, was }
@@ -129,7 +144,7 @@ function system(file, version, build, news) {
 function showcase(apps) {
   const f = at('README.md'), text = readFileSync(f, 'utf8'), [a, b] = ['<!-- apps -->', '<!-- /apps -->']
   if (!text.includes(a)) return
-  const part = ['Learn', 'Play', 'Create'].map((g) => {
+  const part = ['Learn', 'Programming', 'Play', 'Create'].map((g) => {
     const l = apps.filter((x) => x.group === g)
     return l.length ? `### ${g}\n\n| | App | What you do | Version |\n|---|---|---|---|\n${l.map((x) => `| <img src="store/icons/${x.id}.svg" width="56" alt=""> | [${x.name}](apps/${x.id}) | ${x.about} | [${x.versions[0].version}](apps/${x.id}/CHANGES.md) |`).join('\n')}\n` : ''
   }).join('\n')
@@ -149,16 +164,26 @@ function publish() {
   const { good, wrong, was } = check()
   if (wrong) stop('Nothing was published.')
   const fresh = good.filter((a) => a.state === 'new'), date = new Date().toISOString().slice(0, 10)
-  if (!fresh.length) return console.log('Everything is already published.')
+  const look = (a) => ({ more: a.page.more, shots: a.page.shots.map(({ raw, ...s }) => s) }), old = new Map(was.apps.map((a) => [a.id, a]))
+  const pages = good.filter((a) => a.state !== 'draft' && JSON.stringify(look(a)) !== JSON.stringify({ more: old.get(a.id)?.more ?? '', shots: old.get(a.id)?.shots ?? [] }))
+  if (!fresh.length && !pages.length) return console.log('Everything is already published.')
   mkdirSync(at('store/packages'), { recursive: true }); mkdirSync(at('store/icons'), { recursive: true })
   const apps = new Map(was.apps.map((a) => [a.id, a]))
   for (const a of fresh) {
     const c = a.card, pack = gzipSync(a.raw, { level: 9 }), file = `packages/${a.id}-${c.version}.ichu`, icon = readFileSync(at('apps', a.id, 'icon.svg'), 'utf8')
     writeFileSync(at('store', file), pack, { flag: 'wx' })
     writeFileSync(at('store/icons', `${a.id}.svg`), tile(c, icon))
-    apps.set(a.id, { id: a.id, name: c.name, about: c.about, group: c.group, skills: c.skills, ages: c.ages, colors: c.colors, icon, new: a.note, date, versions: [{ version: c.version, needs: c.needs, uses: c.uses, file, size: pack.length, sha256: sha(pack), content: sha(a.raw) }, ...(apps.get(a.id)?.versions ?? [])] })
+    apps.set(a.id, { id: a.id, name: c.name, about: c.about, group: c.group, skills: c.skills, ages: c.ages, colors: c.colors, icon, new: a.note, date, ...look(a), versions: [{ version: c.version, needs: c.needs, uses: c.uses, file, size: pack.length, sha256: sha(pack), content: sha(a.raw) }, ...(apps.get(a.id)?.versions ?? [])] })
     console.log(`published  ${c.name} ${c.version}`)
   }
+  for (const a of pages) {
+    mkdirSync(at('store/pictures'), { recursive: true })
+    for (const s of a.page.shots) writeFileSync(at('store', s.file), s.raw)
+    apps.set(a.id, { ...apps.get(a.id), ...look(a) })
+    console.log(`page       ${a.card.name}, ${a.page.shots.length} ${a.page.shots.length === 1 ? 'picture' : 'pictures'}`)
+  }
+  const used = new Set([...apps.values()].flatMap((a) => (a.shots ?? []).map((s) => path.basename(s.file))))
+  if (existsSync(at('store/pictures'))) for (const f of readdirSync(at('store/pictures'))) if (!used.has(f)) rmSync(at('store/pictures', f))
   const all = [...apps.values()].sort((a, b) => (a.id < b.id ? -1 : 1)), list2 = { ...was, format: 1, serial: was.serial + 1, date, apps: all }
   seal(key, list2)
   showcase(all)

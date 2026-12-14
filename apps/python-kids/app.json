@@ -1,0 +1,11 @@
+{
+  "name": "Python for Kids",
+  "version": "6.0.0",
+  "needs": "6.3",
+  "about": "Learn real Python with Monty the snake: talk, paint, count and make your own programs.",
+  "group": "Programming",
+  "skills": ["Giving commands in order", "Numbers and sums in code", "Repeating with for", "Drawing with the turtle", "Keeping things in variables", "Choosing with if", "Lists of things", "Making your own commands"],
+  "ages": [5, 10],
+  "colors": ["#4b8bff", "#1b3f9c"],
+  "uses": []
+}

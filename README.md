@@ -7,7 +7,7 @@ IchuOs reads this store by itself. A tap on **Get** downloads the app, and from 
 
 <!-- apps -->
 
-43 apps.
+44 apps.
 
 ### Learn
 
@@ -35,6 +35,12 @@ IchuOs reads this store by itself. A tap on **Get** downloads the app, and from 
 | <img src="store/icons/test-it.svg" width="56" alt=""> | [Test It](apps/test-it) | Will it sink or float? Guess, test it, and write down the result. | [6.0.0](apps/test-it/CHANGES.md) |
 | <img src="store/icons/times-two.svg" width="56" alt=""> | [Times Two](apps/times-two) | Count in twos, from 2 x 1 to 2 x 6. | [6.1.0](apps/times-two/CHANGES.md) |
 | <img src="store/icons/world-explorer.svg" width="56" alt=""> | [World Explorer](apps/world-explorer) | Spin the globe and meet each country’s animal, food and hello. | [6.0.0](apps/world-explorer/CHANGES.md) |
+
+### Programming
+
+| | App | What you do | Version |
+|---|---|---|---|
+| <img src="store/icons/python-kids.svg" width="56" alt=""> | [Python for Kids](apps/python-kids) | Learn real Python with Monty the snake: talk, paint, count and make your own programs. | [6.0.0](apps/python-kids/CHANGES.md) |
 
 ### Play
 
@@ -77,6 +83,7 @@ IchuOs reads this store by itself. A tap on **Get** downloads the app, and from 
 | `kit/6/` | What apps share: sounds, speech, stars, buttons, pictures. It comes with IchuOs 6 |
 | `template/` | The start of a new app |
 | `tools/store.mjs` | Checks, versions and publishing |
+| `pages/` | The words and pictures on the page of each app in the store |
 | `store/` | What IchuOs downloads: the sealed list and every published version. Made by the tool, never by hand |
 
 ## Versions

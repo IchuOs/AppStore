@@ -19,8 +19,8 @@ One app is one folder in `apps/`. Start with `node tools/store.mjs new <id> "<Na
 | `name` | Up to 16 letters |
 | `version`, `needs` | Its own version, such as `6.0.0`, and the oldest IchuOs it runs on, such as `6.0` |
 | `about` | Up to 90 letters that say what the child does |
-| `group` | `Learn`, `Play` or `Create` |
-| `skills` | Up to 8, each up to 40 letters, named the way a parent would say them. A Learn app must have some |
+| `group` | `Learn`, `Programming`, `Play` or `Create`. `Programming` came with IchuOs 6.3, so `needs` must be at least `6.3` |
+| `skills` | Up to 8, each up to 40 letters, named the way a parent would say them. A Learn or Programming app must have some |
 | `ages` | Such as `[5, 8]` |
 | `colors` | Two `#rrggbb`, light then dark, shown behind the app |
 | `levels` | Optional, `3`: the parent can choose easy, medium or hard (from IchuOs 6.1). The app then follows `ichu.level` |
@@ -73,10 +73,21 @@ Optional helpers, each loaded with a `<script>` after `ichu.js`. The top of each
 | `/kit/6/grid.js`, `defs.js`, `levels.js` | `Board`: squares with a robot on it; the robot's blocks; a maker of robot puzzles that can always be solved | robo-coder, level-maker |
 | `/kit/6/turtle.js` | `Turtle`: a pen that draws while it walks | blocks-to-code |
 
+## The page in the AppStore
+
+Tapping an app in the store opens its page. What it shows beyond the card comes from `pages/`, next to `apps/`:
+
+- `pages/words.json`: two or three sentences for each app, at most 400 letters.
+- `pages/<id>-1.webp` up to `-4.webp`: real pictures of the app, 1024 by 576. `node shell/try-app.mjs <id> --scale 0.75 shot:<name>` takes them.
+
+These can change without a new version of the app. `publish` puts them in the sealed list. The stars on the page are the child's own:
+they stay on the child's computer.
+
 ## Checking and publishing
 
     node tools/store.mjs check             are the files in order?
     node --test tools/test.mjs             do the questions of the learning apps always have one right answer?
+    node --test tools/python.test.mjs      Python for Kids: the same as real Python, and every lesson can be finished?
     node tools/store.mjs bump <id> fix|feature|big "What changed"
     node tools/store.mjs publish           needs the key of the store, which only its owner has
 

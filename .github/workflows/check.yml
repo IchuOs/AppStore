@@ -11,4 +11,4 @@ jobs:
         with:
           node-version: 24
       - run: node tools/store.mjs check
-      - run: node --test tools/test.mjs
+      - run: node --test tools/test.mjs tools/python.test.mjs
