@@ -1,7 +1,16 @@
 /* The ways to say a time, how the clock looks, and the clock itself. */
-const LEVELS=[['O’clock'],['O’clock','Half past'],['Half past','Quarter past and quarter to','Five-minute times']];
+const LEVELS=[['O’clock','Half past'],['O’clock','Half past','Quarter past and quarter to'],['O’clock','Half past','Quarter past and quarter to','Five-minute times']];
 let my={},skills;const keep=()=>ichu.save({...skills.data,clk:my.clk,look:my.look});
 function timeFor(skill){const m=skill==='O’clock'?0:skill==='Half past'?30:skill==='Five-minute times'?ichu.pick([5,10,20,25,35,40,50,55]):ichu.pick([15,45]);return ichu.int(0,11)*60+m}
+/* Playing goes through all twelve places of the long hand, and through every way to say a time, before one comes again. */
+const ALLMIN=[0,5,10,15,20,25,30,35,40,45,50,55],skillOf=m=>m===0?'O’clock':m===30?'Half past':m%15?'Five-minute times':'Quarter past and quarter to',bag={};
+const draw1=(k,all)=>{if(!bag[k]?.length)bag[k]=ichu.shuffle(all);return bag[k].pop()};
+function nextTime(last){
+ const own=ichu.level==null?ALLMIN:ALLMIN.filter(m=>LEVELS[ichu.level].includes(skillOf(m)));let t;
+ do{const m=ichu.goal&&Math.random()<.5?timeFor(ichu.goal)%60:draw1('min'+ichu.level,own);t=ichu.int(0,11)*60+m}while(t===last);return t;
+}
+/* Other times that are easy to mix up: an hour off, past and to the wrong way round, and five minutes off. */
+function others(t){const m=t%60,h=t-m,all=[t+60,t-60,h+(60-m)%60,h+(60-m)%60-60,t+5,t-5,t+30].map(x=>(x+720)%720);return ichu.shuffle([...new Set(all)].filter(x=>x!==t))}
 const hourOf=t=>Math.floor(((t%720)+720)%720/60)||12;
 /* Every American way to say a time, in steps of 5 minutes. Each way is a list of [words, 'h' for the hour, 'm' for the minutes or '']. */
 const NAMES=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],MINS={5:'oh five',10:'ten',15:'fifteen',20:'twenty',25:'twenty-five',30:'thirty',35:'thirty-five',40:'forty',45:'forty-five',50:'fifty',55:'fifty-five'};
@@ -80,15 +89,16 @@ function clockColors(box,arena,face,show){
 }
 function clock(last){
   const learn=looking||(my.clk??='learn')==='learn';
-  const skill=skills.next();let goalT;do goalT=timeFor(skill);while(goalT===last);
-  const goalWays=clockWays(goalT),goalWay=ichu.pick(goalWays),words=wayText(goalWay),snap=learn||goalT%15?5:15,say2=t=>`${Math.floor(t/60)||12}:${String(t%60).padStart(2,'0')}`;
-  let t=looking?140:learn?315:goalT===60?240:60,peek=false,done=false,hand=null,wrong='',spin=t;const spots12=r=>Array.from({length:12},(_,i)=>[160+r*Math.sin(i*Math.PI/6),160-r*Math.cos(i*Math.PI/6)].map(v=>+v.toFixed(2)));
+  const goalT=nextTime(last),skill=skillOf(goalT%60);
+  const goalWays=clockWays(goalT),goalWay=goalWays[draw1('way'+goalT%60,goalWays.map((_,i)=>i))],words=wayText(goalWay),snap=5,game=learn?'':draw1('game',['set','set','digits','words','words']),say2=t=>`${Math.floor(t/60)||12}:${String(t%60).padStart(2,'0')}`;
+  let t=looking?140:learn?315:game!=='set'?goalT:goalT===60?240:60,peek=false,done=false,hand=null,wrong='',spin=t;const spots12=r=>Array.from({length:12},(_,i)=>[160+r*Math.sin(i*Math.PI/6),160-r*Math.cos(i*Math.PI/6)].map(v=>+v.toFixed(2)));
   const low=w=>w.replace(/^[A-Z]/,c=>c.toLowerCase()),two=t=>`<span class="h">${Math.floor(t/60)||12}</span>:<span class="m">${String(t%60).padStart(2,'0')}</span>`;
   const tint=w=>w.map(([x,k])=>k?`<b class="${k}">${esc(x)}</b>`:esc(x)).join(' ');
   const rows=(l,t)=>`<div class="ways${t%60>30?' to':''}">${l.map(w=>`<button data-say="${esc(wayText(w))}"><span>${tint(w)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500ZM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button>`).join('')}</div>`;
   const JUMP=[[0,'o’clock'],[15,'quarter past'],[30,'half past'],[45,'quarter to']];
   const tabs=`<div class="seg clk" role="group" aria-label="Clock"><button data-clk="learn" aria-pressed="${learn&&!looking}">Learn</button><button data-clk="play" aria-pressed="${!learn}">Play</button></div>`;
-  ichu.say(looking?'':learn?'Turn the hands. Tap a line to hear it.':`Set the clock to ${low(words)}`);
+  const way=w=>goalT%60?w[goalWays.indexOf(goalWay)]??w[0]:w[0],picks=game==='words'||game==='digits'?ichu.shuffle([goalT,...others(goalT).filter(x=>game==='digits'||clockWays(x).length===goalWays.length).slice(0,2)]):[];
+  ichu.say(looking?'':learn?'Turn the hands. Tap a line to hear it.':game==='set'?`Set the clock to ${low(words)}`:'What time is it?');
   stage.innerHTML=`<div class="arena side"><svg class="face" viewBox="0 0 320 320" role="slider" tabindex="0" aria-label="Clock hands. Arrow keys move the time." aria-valuenow="0">
    <circle data-part="rim" cx="160" cy="160" r="158" fill="var(--rim)"/><circle data-part="ring" cx="160" cy="160" r="150" fill="var(--ring)"/><circle data-part="dial" cx="160" cy="160" r="124" fill="var(--dial)"/><path id="gone" data-part="shade"/><text id="side5" dy=".35em"></text>
    ${Array.from({length:60},(_,i)=>i%5?`<circle cx="160" cy="23" r="1.700" class="tick" transform="rotate(${i*6} 160 160)"/>`:'').join('')}
@@ -96,14 +106,14 @@ function clock(last){
    <g class="shade"><g id="mh" data-part="mh"><path d="M154.500 43a5.500 5.500 0 0 1 11 0L168 178a8 8 0 0 1-16 0Z"/></g></g>
    <g class="shade"><g id="hh" data-part="hh"><path d="M152 86a8 8 0 0 1 16 0L171 178a11 11 0 0 1-22 0Z"/></g></g><circle cx="160" cy="160" r="13" data-part="hub" fill="var(--hub)"/><circle cx="160" cy="160" r="4.500" fill="var(--hole)" pointer-events="none"/>
    ${spots12(103).map(([x,y],i)=>`<g class="mark hour" data-part="n${i||12}" data-hour="${i||12}"><circle cx="${x}" cy="${y}" r="17"/><text x="${x}" y="${y}" dy=".36em" font-size="25">${i||12}</text></g>`).join('')}</svg>
-   <div class="pane told">${looking?'<div class="set5"><h4>Clock settings</h4><button class="get done5">Done</button></div><div id="colors5"></div>':tabs+(learn?`<div class="big5" id="mine"></div><p id="why5"></p><div id="ways5"></div><div class="jump">${JUMP.map(([m,n])=>`<button data-min1="${m}">${n}</button>`).join('')}</div>`:`<p>Set the clock to</p><h3${goalT%60>30?' class="to"':''}>${tint(goalWay)}</h3><div class="pair"><button class="peek"><small>Need help?</small><b>Show me</b></button><span><small>Your clock</small><b id="mine"></b></span></div><button class="get check">Check</button>`)}</div></div>`;
+   <div class="pane told">${looking?'<div class="set5"><h4>Clock settings</h4><button class="get done5">Done</button></div><div id="colors5"></div>':tabs+(learn?`<div class="big5" id="mine"></div><p id="why5"></p><div id="ways5"></div><div class="jump">${JUMP.map(([m,n])=>`<button data-min1="${m}">${n}</button>`).join('')}</div>`:game!=='set'?`<p>Look at the clock</p><h3>What time is it?</h3><div class="picks">${picks.map(x=>`<button data-t="${x}"${x%60>30?' class="to"':''}>${game==='digits'?two(x):tint(way(clockWays(x)))}</button>`).join('')}</div>`:`<p>Set the clock to</p><h3${goalT%60>30?' class="to"':''}>${tint(goalWay)}</h3><div class="pair"><button class="peek"><small>Need help?</small><b>Show me</b></button><span><small>Your clock</small><b id="mine"></b></span></div><button class="get check">Check</button>`)}</div></div>`;
   const gap=(a,b)=>Math.abs((a-b+540)%360-180),c=stage.querySelector('.face'),draw=()=>{
    const more=t%60>30;let d=(t-spin%720+1080)%720-360;if(d<-360)d+=720;spin+=d;$('#mh').style.transform=`rotate(${spin*6}deg)`;$('#hh').style.transform=`rotate(${spin/2}deg)`; /* never the long way round */
    const m=t%60,a=m*Math.PI/30;$('#gone').setAttribute('d',m?`M160 160V36A124 124 0 0 ${more?0:1} ${160+124*Math.sin(a)} ${160-124*Math.cos(a)}Z`:'');c.classList.toggle('to',more);
    const far=x=>Math.min(gap(x,m*6),gap(x,t/2)),q=[40,65,90,115,140].map(x=>more?360-x:x).sort((x,y)=>far(y)-far(x))[0]*Math.PI/180,s5=$('#side5'); /* the word goes where no hand covers it */
    s5.textContent=m?more?'to':'past':'';s5.setAttribute('x',160+62*Math.sin(q));s5.setAttribute('y',160-62*Math.cos(q));
    c.querySelectorAll('.mark').forEach(g=>g.classList.toggle('on',g.dataset.min?+g.dataset.min===m:+g.dataset.hour===(Math.floor(t/60)||12)));c.querySelectorAll('.hour').forEach(g=>g.classList.toggle('over',g.dataset.hour%12*5===m));c.querySelectorAll('.hour').forEach(g=>g.classList.toggle('next',more&&+g.dataset.hour===(Math.floor(t/60)+1)%12||more&&+g.dataset.hour===12&&Math.floor(t/60)===11));
-   c.setAttribute('aria-valuenow',t);c.setAttribute('aria-valuetext',say2(t));if(looking)return;$('#mine').innerHTML=two(t);if(!learn)return;
+   c.setAttribute('aria-valuenow',t);c.setAttribute('aria-valuetext',game&&game!=='set'?'What time is it?':say2(t));if(looking)return;if(game&&game!=='set')return;$('#mine').innerHTML=two(t);if(!learn)return;
    const h=Math.floor(t/60)||12,n=h%12+1;$('#mine').classList.toggle('to',more);$('#ways5').innerHTML=rows(clockWays(t),t);
    $('#why5').textContent=!m?'The long hand points straight up.':m===30?`The long hand went halfway around. It is 30 minutes past ${h}.`:more?`${60-m} more minutes until ${n}.`:`The long hand went ${m} minutes past the 12. It is ${m} minutes past ${h}.`;
   };
@@ -119,21 +129,23 @@ function clock(last){
   };
   const arena=stage.querySelector('.arena');paintClock(arena,c);
   if(looking)clockColors($('#colors5'),arena,c,x=>{t=x;draw()});
-  const box=$('#mine')?.parentNode;if(!learn)
-  stage.querySelector('.check').onclick=()=>{
-   if(done)return;
-   if(t===goalT){
-    done=true;const ok=!wrong&&!peek;skills.done(ok);keep();ichu.answer({skill,ok,question:words,given:wrong,right:say2(goalT),again:!!wrong,other:say2((goalT+60)%720)});const rest=goalWays.filter(w=>wayText(w)!==words),p=stage.querySelector('.told');ichu.star();
+  const box=$('#mine')?.parentNode,right=()=>{
+    done=true;const ok=!wrong&&!peek;skills.done(ok);keep();ichu.answer({skill,ok,question:game==='words'?`The clock shows ${say2(goalT)}`:game==='digits'?'Reading the clock':words,given:wrong,right:game==='words'?words:say2(goalT),again:game==='set'&&!!wrong,other:say2((goalT+60)%720)});const rest=goalWays.filter(w=>wayText(w)!==words),p=stage.querySelector('.told');ichu.star();
     p.innerHTML=`<p>Yes! It is</p><h3${goalT%60>30?' class="to"':''}>${tint(goalWay)}</h3>${rest.length?`<p>You can also say</p>${rows(rest,goalT)}`:`<div class="big5">${two(goalT)}</div>`}<button class="get check onward">Next</button>`;
     ichu.say(rest.length?`Yes! ${words}. You can also say ${low(wayText(rest[0]))}.`:`Yes! ${words}.`);p.querySelector('.onward').focus({preventScroll:true});
-   }
+  };
+  if(!learn&&game!=='set')for(const b of stage.querySelectorAll('.picks button'))b.onclick=()=>{if(done)return;const x=+b.dataset.t;if(x===goalT)return right();wrong||=game==='digits'?say2(x):wayText(way(clockWays(x)));b.style.opacity=.4;no(b)};
+  if(!learn&&game==='set')
+  stage.querySelector('.check').onclick=()=>{
+   if(done)return;
+   if(t===goalT)right();
    else{wrong||=say2(t);ichu.sound('wrong');box.classList.remove('no');void box.offsetWidth;box.classList.add('no')}
   };
   const at=e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2;return[(Math.atan2(x,-y)*180/Math.PI+360)%360,Math.hypot(x,y)/r.width*320]};
-  c.onpointerdown=e=>{if(done||looking)return;const[a,d]=at(e),gm=gap(a,t*6%360),gh=gap(a,t/2);hand=gm<22&&gh<22?d<82?'h':'m':gh<gm?'h':'m';c.setPointerCapture(e.pointerId)};
+  c.onpointerdown=e=>{if(done||looking||game&&game!=='set')return;const[a,d]=at(e),gm=gap(a,t*6%360),gh=gap(a,t/2);hand=gm<22&&gh<22?d<82?'h':'m':gh<gm?'h':'m';c.setPointerCapture(e.pointerId)};
   c.onpointermove=e=>{if(!hand||done)return;const[a]=at(e),m=t%60;if(hand==='h')t=((Math.round((a*2-m)/60)*60+m)%720+720)%720;else{let d=Math.round(a/(snap*6))*snap%60-m;if(d>30)d-=60;if(d<=-30)d+=60;t=(t+d+720)%720}draw()};
   c.onpointerup=()=>{if(hand&&learn)speak();hand=null};c.onpointercancel=()=>{hand=null};
-  c.onkeydown=e=>{const d={ArrowRight:snap,ArrowUp:snap,ArrowLeft:-snap,ArrowDown:-snap}[e.key];if(d&&!done&&!looking){e.preventDefault();t=(t+d+720)%720;draw()}};draw();
+  c.onkeydown=e=>{const d={ArrowRight:snap,ArrowUp:snap,ArrowLeft:-snap,ArrowDown:-snap}[e.key];if(d&&!done&&!looking&&(!game||game==='set')){e.preventDefault();t=(t+d+720)%720;draw()}};draw();
  }
 const flip=()=>{looking=!looking;clock()};
 ichu.start(({saved})=>{my={clk:saved?.clk==='play'?'play':'learn',look:saved?.look&&typeof saved.look==='object'?saved.look:{}};skills=Skills(saved,LEVELS);ichu.settings(flip);clock()});

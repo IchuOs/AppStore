@@ -117,3 +117,8 @@
 .dark5 .tints5 button:not([aria-pressed=true]),.dark5 .parts5 i{box-shadow:inset 0 0 0 2px #ffffff66}
 @media(orientation:portrait) and (min-width:621px){.arena.side:has(.clk,.set5,.onward){height:auto;gap:24px}.arena.side:has(.clk,.set5,.onward) .face{width:min(100%,calc(100vh - 720px),620px);min-width:340px}}
 @keyframes shake{20%,60%{translate:-9px 0}40%,80%{translate:9px 0}}
+
+.picks{display:grid;gap:12px;width:100%;margin-top:10px}
+.picks button{min-height:clamp(68px,12vmin,92px);border-radius:24px;background:#f1eefa;font:600 clamp(26px,4.8vmin,40px)/1.1 Lexend,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;box-shadow:inset 0 -5px #1b12380f}
+.picks b{font-weight:inherit}.picks .no{animation:shake .4s}.dark5 .picks button{background:#2e2560;color:#fff}
+.seg.clk button{min-height:60px}

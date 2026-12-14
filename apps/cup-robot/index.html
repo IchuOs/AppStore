@@ -6,44 +6,13 @@
 <title>Cup Robot</title>
 <link rel="stylesheet" href="/kit/6/kit.css">
 <link rel="stylesheet" href="/kit/6/blocks.css">
+<link rel="stylesheet" href="app.css">
 <script src="/kit/6/ichu.js"></script>
 <script src="/kit/6/play.js"></script>
 <script src="/kit/6/blocks.js"></script>
-<style>
-.stage1{padding:0;background:linear-gradient(#d9f4ff,#fffdf2 70%)}.stage1>svg{position:absolute;inset:0;width:100%;height:100%}#hand,.cup{transition:transform .34s ease-in-out}.calm #hand,.calm .cup{transition:none}
-#real{position:fixed;inset:0;background:linear-gradient(170deg,#33d1c9,#07879b);z-index:9;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:20px;padding:10px 24px 26px;text-align:center}#real .big{background:#fff;border-radius:44px;width:min(90%,620px);display:grid;place-content:center;justify-items:center;gap:14px;box-shadow:0 30px 70px #140c3340}#real .big svg{width:min(34vh,220px)}#real .big b{font-size:clamp(34px,7vmin,60px)}
-</style>
 </head>
 <body>
-<main class="lab"><section class="stage1" id="stage"></section><section style="display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;min-height:0"><div id="code"></div><button class="button" id="be">Do it with real cups</button></section></main><div id="real" hidden></div>
-<script>
-const I=d=>`<svg viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
-const DEFS={P:{t:'Pick up a cup',i:I('<path d="M30 88L36 50H64L70 88ZM50 40V10M34 24L50 8L66 24"/>'),c:'#0f8f58'},G:{t:'Right',i:ico('right'),c:'#1c5fe0',n:[1,8,2]},H:{t:'Left',i:ico('left'),c:'#1c5fe0',n:[1,8,1]},D:{t:'Put it down',i:I('<path d="M30 92L36 54H64L70 92ZM50 8V40M34 26L50 42L66 26"/>'),c:'#d6246a'}};
-/* A cup is two steps wide. c: where its left side is, h: how high. Each picture can be built from the bottom up. */
-const GOAL=[[[2,0]],[[2,0],[4,0]],[[3,0],[3,1]],[[2,0],[4,0],[3,1]],[[1,0],[3,0],[5,0]],[[2,0],[4,0],[2,1],[4,1]],[[2,0],[4,0],[6,0],[3,1],[5,1]],[[1,0],[3,0],[5,0],[2,1],[4,1],[3,2]]];
-const CUPC=['#f0343c','#1c5fe0','#ffb01f','#8a4fd0','#15915c','#e02d68'],X=c=>170+c*52,Y=h=>420-h*86;
-const cup=(c,o=1)=>`<path d="M16 86L26 4H78L88 86Z" fill="${c}" opacity="${o}"/><path d="M62 4H78L88 86H62Q70 44 62 4Z" fill="#1b1238" opacity="${.2*o}"/><rect x="12" y="76" width="80" height="12" rx="6" fill="#fff" opacity="${.5*o}"/>`;
-let steps,goal,blocks,at,held,put,tries;
-function scene(){
- at=-2;held=false;put=[];$('#stage').innerHTML=`<svg viewBox="0 0 700 560" preserveAspectRatio="xMidYMid meet" style="overflow:visible"><path d="M-900 506H1600V1500H-900Z" fill="#d9a066"/><path d="M-900 506H1600V526H-900Z" fill="#b97f45"/><g>${goal.map(([c,h])=>`<g transform="translate(${X(c)} ${Y(h)})"><path d="M16 86L26 4H78L88 86Z" fill="#1b12380d" stroke="#8d80b5" stroke-width="4" stroke-dasharray="9 8"/></g>`).join('')}</g><g transform="translate(${X(-2)} ${Y(0)})">${[2,1,0].map(i=>`<g transform="translate(0 ${-i*13})">${cup(CUPC[i])}</g>`).reverse().join('')}</g><g id="cups"></g><g id="hand"><path d="M52-900V30" stroke="#9aa6cf" stroke-width="20"/><rect x="14" y="20" width="76" height="30" rx="15" fill="#1b1238"/><path d="M22 44v34M82 44v34" stroke="#1b1238" stroke-width="13" stroke-linecap="round"/></g></svg>`;hand(1);
-}
-const hand=up=>{$('#hand').style.transform=`translate(${X(at)}px,${up?20:0}px)`};
-const high=c=>put.filter(p=>Math.abs(p[0]-c)<2).reduce((m,p)=>Math.max(m,p[1]+1),0);
-async function act(b){
- const now=$('.held');
- if(b.k==='P'){if(held)return false;if(put.length>=8)return false;if(at!==-2){at=-2;hand(1);await wait(360)}held=true;$('#cups').insertAdjacentHTML('beforeend',`<g class="cup held" style="transform:translate(${X(-2)}px,${Y(0)}px)">${cup(CUPC[put.length%6])}</g>`);await wait(60);$('.held').style.transform=`translate(${X(at)}px,62px)`;ichu.sound('tap');await wait(360)}
- else if(b.k==='D'){if(!held||at<0)return false;const h=high(at);if(h>4)return false;now.style.transform=`translate(${X(at)}px,${Y(h)}px)`;now.classList.remove('held');put.push([at,h]);held=false;ichu.sound(300+h*90);await wait(380)}
- else for(let i=0;i<b.n;i++){const n=at+(b.k==='G'?1:-1);if(n<-2||n>8)return false;at=n;hand(1);if(now)now.style.transform=`translate(${X(at)}px,62px)`;await wait(190)}
-}
-const same=()=>put.length===goal.length&&goal.every(g=>put.some(p=>p+''===g+''));
-function fresh(){goal=GOAL[steps.level];tries=0;scene();if(steps.level<2)blocks.prog=[{k:'P'},{k:'G',n:2}];else blocks.prog=[];ichu.say(steps.level?'Build this one. Tell the robot every step: pick up, move, put down.':'Put the cup on the dotted one. Pick up, move right, then put it down.')}
-const WORDS=b=>b.k==='G'||b.k==='H'?`${b.n} ${b.n===1?'step':'steps'} ${b.k==='G'?'right':'left'}`:DEFS[b.k].t;
-$('#be').onclick=()=>{const l=blocks.prog,el=$('#real');if(!l.length)return ichu.say('Make a program first.');let i=-1;el.hidden=false;
- const show=()=>{const b=l[i];el.innerHTML=`<button class="button" data-x>Close</button><div class="big pop">${b?`<span style="color:${DEFS[b.k].c}">${DEFS[b.k].i}</span><b>${WORDS(b)}</b><span>${i+1} of ${l.length}</span>`:i<0?`<span style="color:#1c5fe0;font-size:24px;max-width:22ch;display:block">A grown-up is the robot now. Put a few cups in a stack. One step is half a cup wide. Do only what the card says!</span>`:`<b>Did it work?</b>`}</div><button class="button" data-n style="font-size:26px;min-width:220px">${i>=l.length?'We did it!':i<0?'Start':'Next'}</button>`;ichu.say(b?WORDS(b):i<0?'A grown-up is the robot now. Do only what the card says!':'Did it work? Look at your cups.');
-  $('[data-x]',el).onclick=()=>{el.hidden=true};$('[data-n]',el).onclick=()=>{if(i>=l.length){el.hidden=true;return ichu.star()}i++;show()}};show()};
-ichu.start(({saved})=>{steps=Ladder(saved,GOAL.length);goal=GOAL[0];blocks=Blocks($('#code'),{defs:DEFS,palette:['P','H','G','D'],max:26,async onrun(){if(!blocks.count)return ichu.say('Tap a block first.');scene();const ok=await blocks.run({act});tries++;
- if(ok&&same()){ichu.answer({skill:'Writing exact steps',ok:tries===1,question:`Stack ${goal.length} ${goal.length===1?'cup':'cups'}`,given:tries===1?'':`${tries} tries`,right:'Built it'});ichu.star();const l=steps.level;steps.done(tries<=2);if(steps.level===l&&l<GOAL.length-1)steps=Ladder({level:l+1},GOAL.length);ichu.save(steps.data);await wait(1600);ichu.say('You built it! Press the dark button to do it with real cups, or try the next one.');await wait(2600);if($('#real').hidden)fresh()}
- else ichu.say(ok?'Look at the dotted cups. Which step is different?':held?'The hand is full, or the cup cannot go there.':'The robot cannot do that step. Pick up a cup first.')},onchange(){if(blocks&&!blocks.running)scene()}});fresh()});
-</script>
+<main class="lab"><section class="stage1" id="stage"></section><section class="side"><div id="code"></div><div class="two"><button class="button" id="be">Do it with real cups</button><button class="button" id="next" hidden>Next one</button></div></section></main><div id="real" hidden></div>
+<script src="app.js"></script>
 </body>
 </html>

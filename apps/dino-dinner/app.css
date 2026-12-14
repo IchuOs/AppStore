@@ -1,0 +1,16 @@
+.screen.dd{grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(10px,2vmin,20px);max-width:1180px}
+.plates{display:flex;gap:6px;justify-self:center;background:#ffffff47;border-radius:24px;padding:5px}
+.plates button{min-height:60px;min-width:120px;border-radius:20px;font-weight:700;font-size:18px}.plates [aria-pressed=true]{background:#fff;box-shadow:0 4px 12px #140c3326}
+.card{padding:0;display:block;position:relative;overflow:hidden;background:linear-gradient(#8fdcf5,#e6f9e8 60%)}
+.card>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+text{font-family:Lexend,sans-serif;font-weight:700;letter-spacing:-.02em}
+.lid{transform-box:fill-box;transform-origin:top;animation:blink 4.5s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+.head{transform-box:fill-box;transform-origin:50% 90%;animation:sway 3s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.open1,.happy,.love{display:none}
+.eat .open1{display:inline}.eat .shut1{display:none}.eat .head{animation:munch .22s infinite alternate}@keyframes munch{to{transform:translateY(7px) scaleY(.97)}}
+.full9 .happy,.full9 .love{display:inline}.full9 .eyes{display:none}.full9 .head{animation:glad .4s 4 alternate ease-in-out}@keyframes glad{to{transform:translateY(-14px) rotate(-3deg)}}
+.love path{animation:float 1.6s ease-out both}@keyframes float{from{transform:translateY(40px);opacity:0}30%{opacity:1}to{transform:translateY(-50px);opacity:0}}
+.no9 .head{animation:shake9 .5s}@keyframes shake9{25%,75%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.food{transform-box:fill-box;transform-origin:center}.food.new{animation:drop .45s backwards cubic-bezier(.3,1.4,.5,1)}@keyframes drop{from{transform:translateY(-260px) rotate(-60deg);opacity:0}}
+.dd .answer{background:linear-gradient(#fff,#fff5d9);box-shadow:inset 0 -7px #f2cf7a,0 14px 30px #140c3333;display:flex;align-items:center;justify-content:center;gap:12px}.dd .answer img{width:clamp(34px,7vmin,60px);height:clamp(34px,7vmin,60px)}.dd .answer.yes{background:var(--good);box-shadow:none}
+.calm .lid{transform:scaleY(0)}

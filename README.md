@@ -16,22 +16,22 @@ IchuOs reads this store by itself. A tap on **Get** downloads the app, and from 
 | <img src="store/icons/baby-animals.svg" width="56" alt=""> | [Baby Animals](apps/baby-animals) | Which baby belongs to which animal? | [6.1.0](apps/baby-animals/CHANGES.md) |
 | <img src="store/icons/balloon-pop.svg" width="56" alt=""> | [Balloon Pop](apps/balloon-pop) | Pop the balloons in counting order, from 1 to 9. | [6.1.0](apps/balloon-pop/CHANGES.md) |
 | <img src="store/icons/bug-hunt.svg" width="56" alt=""> | [Bug Hunt](apps/bug-hunt) | One block in the program is wrong. Find it and fix it. | [6.0.0](apps/bug-hunt/CHANGES.md) |
-| <img src="store/icons/calendar.svg" width="56" alt=""> | [Calendar](apps/calendar) | Look through the months, then try the quiz. | [6.1.0](apps/calendar/CHANGES.md) |
-| <img src="store/icons/clock.svg" width="56" alt=""> | [Clock](apps/clock) | Turn the hands, and learn every way to say the time. | [6.1.0](apps/clock/CHANGES.md) |
-| <img src="store/icons/cup-robot.svg" width="56" alt=""> | [Cup Robot](apps/cup-robot) | Write arrows for stacking cups. A grown-up is the robot! | [6.0.0](apps/cup-robot/CHANGES.md) |
+| <img src="store/icons/calendar.svg" width="56" alt=""> | [Calendar](apps/calendar) | Look through the months, then try the quiz. | [6.2.0](apps/calendar/CHANGES.md) |
+| <img src="store/icons/clock.svg" width="56" alt=""> | [Clock](apps/clock) | Turn the hands, learn every way to say the time, then play. | [6.2.0](apps/clock/CHANGES.md) |
+| <img src="store/icons/cup-robot.svg" width="56" alt=""> | [Cup Robot](apps/cup-robot) | Write arrows for stacking cups. A grown-up is the robot! | [6.0.1](apps/cup-robot/CHANGES.md) |
 | <img src="store/icons/detective-desk.svg" width="56" alt=""> | [Detective Desk](apps/detective-desk) | Listen to the clues and find out who took the cookie. | [6.0.0](apps/detective-desk/CHANGES.md) |
-| <img src="store/icons/dino-dinner.svg" width="56" alt=""> | [Dino Dinner](apps/dino-dinner) | Dino wants a full plate. How many more berries does he need? | [6.0.0](apps/dino-dinner/CHANGES.md) |
+| <img src="store/icons/dino-dinner.svg" width="56" alt=""> | [Dino Dinner](apps/dino-dinner) | Dino wants a full plate. How many more berries does he need? | [6.1.0](apps/dino-dinner/CHANGES.md) |
 | <img src="store/icons/finger-writing.svg" width="56" alt=""> | [Finger Writing](apps/finger-writing) | Trace letters and numbers with your finger, starting at the dot. | [6.0.0](apps/finger-writing/CHANGES.md) |
 | <img src="store/icons/little-shop.svg" width="56" alt=""> | [Little Shop](apps/little-shop) | Pay with coins and give change in your own toy shop. | [6.0.0](apps/little-shop/CHANGES.md) |
-| <img src="store/icons/math.svg" width="56" alt=""> | [Math](apps/math) | Add and take away, with blocks to count on. | [6.1.0](apps/math/CHANGES.md) |
+| <img src="store/icons/math.svg" width="56" alt=""> | [Math](apps/math) | Plus, minus, missing numbers and 50 little stories. Easy to hard. | [6.2.0](apps/math/CHANGES.md) |
 | <img src="store/icons/my-charts.svg" width="56" alt=""> | [My Charts](apps/my-charts) | Count something every day and watch your own chart grow. | [6.0.0](apps/my-charts/CHANGES.md) |
 | <img src="store/icons/pattern-lab.svg" width="56" alt=""> | [Pattern Lab](apps/pattern-lab) | Find what comes next in shapes, colors, sounds and numbers. | [6.0.0](apps/pattern-lab/CHANGES.md) |
-| <img src="store/icons/robo-coder.svg" width="56" alt=""> | [Robo Coder](apps/robo-coder) | Put arrow blocks in order so the robot reaches the star. | [6.0.0](apps/robo-coder/CHANGES.md) |
+| <img src="store/icons/robo-coder.svg" width="56" alt=""> | [Robo Coder](apps/robo-coder) | Ten levels on five islands. Get the batteries, then go to the star. | [6.1.0](apps/robo-coder/CHANGES.md) |
 | <img src="store/icons/robot-oops.svg" width="56" alt=""> | [Robot Oops](apps/robot-oops) | The robot says silly things. Is it true, or did it get it wrong? | [6.0.0](apps/robot-oops/CHANGES.md) |
 | <img src="store/icons/safe-street.svg" width="56" alt=""> | [Safe Street](apps/safe-street) | Go, ask or stop? Practice staying safe online. | [6.0.0](apps/safe-street/CHANGES.md) |
 | <img src="store/icons/secret-bracelet.svg" width="56" alt=""> | [Secret Bracelet](apps/secret-bracelet) | Turn letters into dark and light beads, and read secret words. | [6.0.0](apps/secret-bracelet/CHANGES.md) |
 | <img src="store/icons/sound-it-out.svg" width="56" alt=""> | [Sound It Out](apps/sound-it-out) | Slide letters together to make a word, and find its picture. | [6.0.1](apps/sound-it-out/CHANGES.md) |
-| <img src="store/icons/spelling.svg" width="56" alt=""> | [Spelling](apps/spelling) | Find the letter that is missing from the word. | [6.1.0](apps/spelling/CHANGES.md) |
+| <img src="store/icons/spelling.svg" width="56" alt=""> | [Spelling](apps/spelling) | Over 150 words with pictures. Find the missing letter, then spell it all. | [6.2.0](apps/spelling/CHANGES.md) |
 | <img src="store/icons/test-it.svg" width="56" alt=""> | [Test It](apps/test-it) | Will it sink or float? Guess, test it, and write down the result. | [6.0.0](apps/test-it/CHANGES.md) |
 | <img src="store/icons/times-two.svg" width="56" alt=""> | [Times Two](apps/times-two) | Count in twos, from 2 x 1 to 2 x 6. | [6.1.0](apps/times-two/CHANGES.md) |
 | <img src="store/icons/world-explorer.svg" width="56" alt=""> | [World Explorer](apps/world-explorer) | Spin the globe and meet each country’s animal, food and hello. | [6.0.0](apps/world-explorer/CHANGES.md) |

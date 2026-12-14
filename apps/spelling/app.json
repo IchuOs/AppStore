@@ -1,10 +1,10 @@
 {
   "name": "Spelling",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "needs": "6.1",
-  "about": "Find the letter that is missing from the word.",
+  "about": "Over 150 words with pictures. Find the missing letter, then spell it all.",
   "group": "Learn",
-  "skills": ["3-letter words", "4-letter words", "Long words"],
+  "skills": ["3-letter words", "4-letter words", "5-letter words", "Long words"],
   "ages": [5, 8],
   "colors": ["#b277ff", "#7434db"],
   "uses": [],

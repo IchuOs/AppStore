@@ -1,6 +1,6 @@
 {
   "name": "Cup Robot",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "needs": "6.0",
   "about": "Write arrows for stacking cups. A grown-up is the robot!",
   "group": "Learn",
