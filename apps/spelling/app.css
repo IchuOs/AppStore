@@ -1,0 +1,6 @@
+.disc{width:clamp(130px,32vmin,290px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff,#e6dcff);display:grid;place-items:center;box-shadow:inset 0 0 0 1px #d9cff5}
+.disc img{width:64%}
+.word{display:flex;justify-content:center;font:600 clamp(38px,10.5vmin,96px)/1 Lexend,sans-serif;color:var(--ink);gap:.06em;letter-spacing:-.01em}
+.word u{text-decoration:none;text-align:center;background:#ece7fa;box-shadow:inset 0 0 0 3px #8f5cf5;border-radius:.22em;min-width:.9em}
+.word u.ok{background:#15915c;color:#fff;animation:pop .35s;box-shadow:none}
+@keyframes pop{0%{scale:.6;opacity:0}70%{scale:1.05}}

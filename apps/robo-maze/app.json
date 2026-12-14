@@ -1,0 +1,11 @@
+{
+  "name": "Robo Maze",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Help the robot find the star. A new maze every time.",
+  "group": "Play",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#4b5bd6", "#232c86"],
+  "uses": []
+}

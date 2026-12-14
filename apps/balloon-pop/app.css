@@ -1,0 +1,8 @@
+.ask{color:#fff;font-size:clamp(24px,5vmin,48px);text-align:center;text-wrap:balance}
+#stage:has(.pop9){grid-template-rows:minmax(0,1fr)}
+.pop9{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;width:100%;max-width:1240px;margin:auto}
+.pop9>div{position:relative}
+.pop9 button{position:absolute;margin-left:clamp(-64px,-8vmin,-32px);width:clamp(64px,16vmin,128px);animation:sway 3.4s ease-in-out infinite alternate}
+.pop9 button b{position:absolute;inset:20% 0 auto;font:800 clamp(24px,6vmin,48px) Unbounded,sans-serif;color:#fff;paint-order:stroke fill;font-family:Lexend,sans-serif;-webkit-text-stroke:0;font-weight:700;text-shadow:0 2px 8px #140c3399}
+.pop9 h2 span{display:inline-block;background:#fff;color:var(--red);padding:0 .4em;border-radius:14px}
+@keyframes sway{from{transform:translateY(8px) rotate(-4deg)}to{transform:translateY(-12px) rotate(4deg)}}

@@ -1,0 +1,11 @@
+{
+  "name": "Dot to dot",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Join the dots in order and see what it is.",
+  "group": "Play",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#3d3a9e", "#1a1554"],
+  "uses": []
+}

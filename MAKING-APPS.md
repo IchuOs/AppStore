@@ -23,6 +23,7 @@ One app is one folder in `apps/`. Start with `node tools/store.mjs new <id> "<Na
 | `skills` | Up to 8, each up to 40 letters, named the way a parent would say them. A Learn app must have some |
 | `ages` | Such as `[5, 8]` |
 | `colors` | Two `#rrggbb`, light then dark, shown behind the app |
+| `levels` | Optional, `3`: the parent can choose easy, medium or hard (from IchuOs 6.1). The app then follows `ichu.level` |
 | `uses` | What it needs beyond the box. Always `[]` for now |
 | `draft` | `true` while it is being made. A draft is never published |
 
@@ -45,8 +46,11 @@ IchuOs or another app. Everything it needs must be in its folder or in the kit. 
 | `ichu.answer({skill, ok, question, given, right, again, other})` | Once per finished question. `ok` means right on the first try; `given` is the first wrong answer. `skill` must be one from `app.json`. Shows up in Parents under Learning. `again: true` says the question makes sense as words alone: a missed one then comes back on later days; `other` is one more wrong choice for that. |
 | `ichu.star()` | One star, the cheer and the burst. Once per finished question or round. |
 | `ichu.sound(s)` | `'right'`, `'wrong'`, `'done'`, `'tap'`, or a number (a note in hertz). `star` already plays the cheer. |
-| `ichu.save(data)` | Keeps up to 20,000 letters of JSON for next time. |
+| `ichu.save(data)` | Keeps up to 20,000 letters of JSON for next time (60,000 from IchuOs 6.1). |
 | `ichu.onpause(f)`, `ichu.onresume(f)` | A stretch break covers the app. Stop timers and music. |
+| `ichu.settings(f)` | From IchuOs 6.1. Shows a gear at the top right and calls `f` when it is tapped. Settings belong there, not on the main screen. |
+| `ichu.level`, `ichu.goal` | From IchuOs 6.1. The level the parent chose (0 to 2, or `null`), and the skill to practice most, or `''`. `Skills` in `learn.js` uses both. |
+| `ichu.colors(a, b)` | From IchuOs 6.1. Other colors behind the app. |
 | `ichu.int(a, b)`, `ichu.pick(list)`, `ichu.shuffle(list)` | Chance. |
 | `ichu.name`, `ichu.calm`, `ichu.volume` | The child's name; whether to leave out animation; how loud own sounds may be (0 to 1, 0 is off). |
 
@@ -64,6 +68,7 @@ Optional helpers, each loaded with a `<script>` after `ichu.js`. The top of each
 | File | What it gives | See it in |
 |---|---|---|
 | `/kit/6/play.js` | `$`, `pic(name)`, `Ladder` (levels that go up and down), `ask` (one question with choices), `drag`, `ico(name)` | almost every app |
+| `/kit/6/learn.js` + `learn.css` | From IchuOs 6.1. `Skills` (what to ask, following the child and the parent), `choices`, `win`, and the look of a question with answers | math, spelling |
 | `/kit/6/blocks.js` + `blocks.css` | `Blocks`: coding blocks to tap or drag, with repeat and if, and a button that plays them | story-blocks, dance-code |
 | `/kit/6/grid.js`, `defs.js`, `levels.js` | `Board`: squares with a robot on it; the robot's blocks; a maker of robot puzzles that can always be solved | robo-coder, level-maker |
 | `/kit/6/turtle.js` | `Turtle`: a pen that draws while it walks | blocks-to-code |
@@ -71,6 +76,7 @@ Optional helpers, each loaded with a `<script>` after `ichu.js`. The top of each
 ## Checking and publishing
 
     node tools/store.mjs check             are the files in order?
+    node --test tools/test.mjs             do the questions of the learning apps always have one right answer?
     node tools/store.mjs bump <id> fix|feature|big "What changed"
     node tools/store.mjs publish           needs the key of the store, which only its owner has
 

@@ -1,0 +1,12 @@
+{
+  "name": "Clock",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Turn the hands, and learn every way to say the time.",
+  "group": "Learn",
+  "skills": ["O’clock", "Half past", "Quarter past and quarter to", "Five-minute times"],
+  "ages": [5, 8],
+  "colors": ["#ffa63d", "#f26a0f"],
+  "uses": [],
+  "levels": 3
+}

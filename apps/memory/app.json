@@ -1,0 +1,11 @@
+{
+  "name": "Memory",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Flip two cards at a time and find all six pairs.",
+  "group": "Play",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#8f7bff", "#5036d6"],
+  "uses": []
+}

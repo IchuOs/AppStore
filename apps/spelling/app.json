@@ -1,0 +1,12 @@
+{
+  "name": "Spelling",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Find the letter that is missing from the word.",
+  "group": "Learn",
+  "skills": ["3-letter words", "4-letter words", "Long words"],
+  "ages": [5, 8],
+  "colors": ["#b277ff", "#7434db"],
+  "uses": [],
+  "levels": 3
+}

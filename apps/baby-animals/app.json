@@ -1,0 +1,11 @@
+{
+  "name": "Baby Animals",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Which baby belongs to which animal?",
+  "group": "Learn",
+  "skills": ["Dog", "Cat", "Cow", "Sheep", "Horse", "Frog"],
+  "ages": [5, 8],
+  "colors": ["#3fd08a", "#0f9a63"],
+  "uses": []
+}

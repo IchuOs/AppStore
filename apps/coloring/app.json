@@ -1,0 +1,11 @@
+{
+  "name": "Coloring",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Fill big pictures with color. Your colors stay.",
+  "group": "Create",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#ff7aa8", "#e02d68"],
+  "uses": []
+}

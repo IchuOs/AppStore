@@ -1,0 +1,11 @@
+{
+  "name": "Balloon Pop",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Pop the balloons in counting order, from 1 to 9.",
+  "group": "Learn",
+  "skills": ["Counting from 1 to 9"],
+  "ages": [5, 8],
+  "colors": ["#5cc8ff", "#1488dc"],
+  "uses": []
+}

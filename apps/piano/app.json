@@ -1,0 +1,11 @@
+{
+  "name": "Piano",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Play eight bright keys, or watch a song and copy it.",
+  "group": "Create",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#ff8f5a", "#e0432a"],
+  "uses": []
+}

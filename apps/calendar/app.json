@@ -1,0 +1,12 @@
+{
+  "name": "Calendar",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Look through the months, then try the quiz.",
+  "group": "Learn",
+  "skills": ["Days of the week", "Order of the months", "Reading the calendar"],
+  "ages": [5, 8],
+  "colors": ["#3fd08a", "#0f9a63"],
+  "uses": [],
+  "levels": 3
+}

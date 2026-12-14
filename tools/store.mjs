@@ -51,12 +51,15 @@ function read(id) {
   c.skills.forEach((s) => text('skills', s, 40))
   if (!Array.isArray(c.ages) || c.ages.length !== 2 || !c.ages.every(Number.isInteger) || c.ages[0] > c.ages[1]) bad('"ages" in app.json must be two numbers such as [5, 8]')
   if (!Array.isArray(c.colors) || c.colors.length !== 2 || !c.colors.every((x) => /^#[0-9a-f]{6}$/.test(x))) bad('"colors" in app.json must be two colors such as "#3fd08a"')
+  if ('levels' in c && c.levels !== 3) bad('"levels" in app.json can only be 3: easy, medium and hard, for the parent to choose')
   if (!Array.isArray(c.uses) || c.uses.some((u) => !USES.includes(u))) bad('"uses" in app.json asks for something IchuOs does not know')
   const kits = new Set(files.filter(([n]) => /\.(html|js|css)$/.test(n)).flatMap(([, f]) => [...readFileSync(f, 'utf8').matchAll(/\/kit\/([^/'"`\s]*)/g)].map((m) => m[1])))
   if (!readFileSync(at('apps', id, 'index.html'), 'utf8').includes('/ichu.js') || kits.size !== 1) bad('index.html must load /kit/6/ichu.js, and all of the app must use one kit')
   const kit = [...kits][0]
   if (!existsSync(at('kit', kit, 'ichu.js'))) bad(`there is no kit ${kit}`)
   if (+kit > parts(c.needs)[0]) bad(`kit ${kit} comes with IchuOs ${kit}, so "needs" must be at least ${kit}.0`)
+  const since61 = files.some(([n, f]) => /\.(html|js)$/.test(n) && /\/learn\.(js|css)|ichu\.(settings|colors|level|goal)\b/.test(readFileSync(f, 'utf8')))
+  if ((since61 || c.levels) && newer(`${c.needs}.0`, '6.1.0') < 0) bad('it uses something from IchuOs 6.1, so "needs" must be at least 6.1')
   const log = existsSync(at('apps', id, 'CHANGES.md')) ? readFileSync(at('apps', id, 'CHANGES.md'), 'utf8').replace(/\r/g, '') : ''
   const note = log.split(/^## /m).slice(1).find((s) => s.startsWith(`${c.version}\n`))?.slice(c.version.length).trim().replace(/\s+/g, ' ')
   if (!note) bad(`CHANGES.md says nothing about ${c.version}`)

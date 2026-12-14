@@ -1,0 +1,4 @@
+@media(max-width:620px){.two .sheet{max-width:440px;margin:auto}}
+.sheet{padding:clamp(16px,3.6vmin,40px);width:100%;background:#fffffff7;border-radius:40px;box-shadow:0 30px 70px #140c3340}
+.quiz img,.quiz>svg{width:min(50%,210px)}
+.pairs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 16px;max-width:380px}.pairs span{display:flex;padding:6px 8px;border-radius:18px;background:#efeafc}.pairs img{width:clamp(30px,6vmin,46px)}.two .sheet{min-height:min(100%,420px);align-content:center}

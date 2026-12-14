@@ -1,0 +1,11 @@
+{
+  "name": "Times Two",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Count in twos, from 2 x 1 to 2 x 6.",
+  "group": "Learn",
+  "skills": ["2 x 1", "2 x 2", "2 x 3", "2 x 4", "2 x 5", "2 x 6"],
+  "ages": [5, 8],
+  "colors": ["#4f9dff", "#1c5fe0"],
+  "uses": []
+}

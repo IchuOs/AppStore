@@ -1,0 +1,12 @@
+{
+  "name": "Math",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "Add and take away, with blocks to count on.",
+  "group": "Learn",
+  "skills": ["Adding up to 10", "Taking away up to 10", "Adding, no carrying", "Taking away, no borrowing", "Adding with a carry", "Taking away with a borrow"],
+  "ages": [5, 8],
+  "colors": ["#4f9dff", "#1c5fe0"],
+  "uses": [],
+  "levels": 3
+}

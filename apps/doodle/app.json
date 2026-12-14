@@ -1,0 +1,11 @@
+{
+  "name": "Doodle",
+  "version": "6.1.0",
+  "needs": "6.1",
+  "about": "A big blank page and fat markers in eight colors.",
+  "group": "Create",
+  "skills": [],
+  "ages": [5, 8],
+  "colors": ["#4fdc9b", "#0e9c6c"],
+  "uses": []
+}
